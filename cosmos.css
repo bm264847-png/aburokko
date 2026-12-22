@@ -1,0 +1,161 @@
+/* The palette of the black hole, over a window onto deep space (space.js). Load last. Colour only. */
+html{background:#050408}
+html body,html body:has(#home){--paper:#0b080d;--blue:#ff7a3c;--ink:#f6eee8;--night:#050408;--soft:#c9b8b0;
+ --jewel:linear-gradient(115deg,#7d1f06,#c23c0a 58%,#ea6426);
+ --onyx:linear-gradient(180deg,#2a1c1c,#0f0a0d 62%);
+ --pearl:linear-gradient(180deg,#fff8f1,#ecd8c9);
+ --pane:linear-gradient(140deg,#ffe9d81c,#ffb48a08 38%,#1a0f1430 70%,#ff8a4512);
+ --edge:inset 0 0 0 1px #ffd9c024,inset 0 1px 0 #fff1e659,inset 0 -22px 44px -30px #ff7a3c8c;
+ background:none;color:var(--ink)}
+#space{position:fixed;inset:0;width:100%;height:100lvh;z-index:-1;pointer-events:none;display:block}
+::selection{background:#c23c0a;color:#fff8f1}
+body.departing,html:has(body.departing){background:#050408}
+
+/* Every section is the same pane of glass. */
+#work,section#about,.stage,footer#contact,#play,#archive,#skills,section#contact,#reach,section#about.hasAether,footer#contact.hasAether,#reach.hasAether{background:none}
+#work{animation:none;border-radius:0}
+#home,#home.hasAether,#home.still{background-color:#050408}#home:not(.still){background:none}
+#lead h2,#about h2,footer#contact,footer#contact>a,#reach{color:var(--ink)}
+section#about,#lead p{color:#eaddd4}
+#lead p{text-shadow:0 0 18px #050408,0 0 6px #050408}
+strong{color:inherit}
+small,#about>article>small,.uInfo small,#play small{color:#ff9a66;opacity:1}
+.detail small{color:#ff9a66}
+
+/* Header and menu */
+header,.dark header,body:has(#archive).under:not(.dark):not(.open) header,.dark #sound,#sound{color:var(--ink)}
+.brand path,.dark .brand path,.open .brand path{stroke:#070508}
+header .pill,.dark header .pill,.open header .pill,.uAct .pill,#contact .pill,section#contact>a.pill{background:var(--pearl);color:#1a0b06;box-shadow:inset 0 1px 0 #fff,0 12px 30px -14px #000}
+#toggle,.uNav button,.close{background:linear-gradient(180deg,#fff3e8,#e2c9b8);color:#1a0b06;box-shadow:inset 0 1px 0 #fff}
+.pill:hover,#toggle:hover,.close:hover,.base a:hover .circle,.uNav button:hover,.uAct .pill:hover,.dark header .pill:hover,.open header .pill:hover,.dark #toggle:hover{background:var(--jewel);color:#fff}
+.aboutLink:hover,.index a:hover,.line a:hover,#explore:hover,nav a:hover,nav button:hover,#reach a:hover,footer button:hover,.base a:hover{color:#ff9a66}
+header:before,.dark header:before,body:has(#archive) header:before{background:linear-gradient(#050408e6 52%,#05040800)}
+nav{background:radial-gradient(120% 100% at 18% 0,#3d1508 0,#1d0b10 38%,#0b070b 74%,#050408)}
+.circle{background:#ffe9d814;color:var(--ink);box-shadow:inset 0 0 0 1px #ffd9c038}
+
+/* Logo screen */
+.splash:before{background:radial-gradient(ellipse at center,#2a100a 0%,#12080c 38%,#050408 80%)}
+.waves i{border-color:#ff9a66}
+.lock:before,.lock:after{background:conic-gradient(transparent 60%,#ff7a3c 84%,#fff3e4 87%,transparent 87.2%)}
+.lock path{animation-name:weaveWarm}.lock path:last-child{animation-name:awakenWarm}.lock svg{animation-name:focusWarm}
+.brand.spin path{animation-name:shimmerWarm}.brand.spin path:last-child{animation-name:blinkWarm}
+@keyframes focusWarm{0%{transform:scale(.78) rotate(-12deg)}80%{filter:drop-shadow(0 0 12px #ff8a4550)}100%{transform:none}}
+@keyframes weaveWarm{0%{stroke-dasharray:1;stroke-dashoffset:1;stroke:#ff8a45;stroke-width:6;fill-opacity:0;transform:translateY(var(--lift)) rotate(var(--angle))}48%{stroke-dasharray:1;stroke-dashoffset:0;stroke:#ffe9d2;stroke-width:3;fill-opacity:.06}78%{fill:#ffd2b0;fill-opacity:1}100%{stroke-dasharray:1;stroke-dashoffset:0;stroke:transparent;stroke-width:0;fill:currentColor;transform:none}}
+@keyframes awakenWarm{0%{transform:scale(.05);opacity:0}24%{transform:scale(1.25);fill:#ff8a45;filter:drop-shadow(0 0 28px #ffb48a)}54%,78%,100%{transform:none;fill:currentColor}68%{transform:scaleY(.13)}}
+@keyframes blinkWarm{0%,60%,100%{transform:none}36%{transform:scaleY(.22);fill:#ff7a3c}}
+@keyframes shimmerWarm{0%,100%{fill:currentColor}40%{fill:#ff9a66;transform:translateY(-3%)}}
+
+/* Opening */
+#home,#home h1{color:var(--ink)}
+#home .base p{text-shadow:0 0 22px #050408,0 0 8px #050408}#home .base .more{color:var(--soft)}
+#touch i{background:conic-gradient(#ff7a3c calc(var(--c,0)*1turn),#ffe9d82e 0)}
+
+/* Work */
+.uTab{background:#150d11}.uBar{background:linear-gradient(180deg,#2c1b1a,#1a1014)}.uBar i{background:#6b4c40}.uBar i:first-child{background:#ff7a3c}
+.uTab:after{box-shadow:inset 0 0 0 2px #ffc7a14d}.uTab:hover:after{box-shadow:inset 0 0 0 4px #ff9a66d9}.uTab:focus-visible:after{box-shadow:inset 0 0 0 7px #ff7a3c}
+.uInfo{text-shadow:0 1px 14px #050408}.uInfo:before{background:radial-gradient(closest-side,#050408c4,#05040880 55%,transparent)}
+:is(.uNav button,.uAct *,.quick,.cool,.reachout a,.whatsapp):focus-visible{outline-color:#ff9a66}
+
+/* Panes of glass */
+section#about article,#reach form div,#book,#gameEnd,.reachout a,#deck .playing>div:not(.back),#next{background:var(--pane),#0d090ec4;box-shadow:var(--edge),0 40px 80px -44px #000;color:var(--ink)}
+@supports(backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+ section#about article,#reach form div,.reachout a{background:var(--pane),#0d090e80;-webkit-backdrop-filter:blur(15px) saturate(1.5) brightness(1.15);backdrop-filter:blur(15px) saturate(1.5) brightness(1.15)}
+}
+section#about article{isolation:isolate}article>.aether,#reach form .aether{border-radius:inherit;opacity:.5;mix-blend-mode:screen}
+.portrait{box-shadow:0 0 0 1px #ffd9c02e}
+.chips button,#book label span{background:#ffe9d812;color:var(--ink);box-shadow:inset 0 0 0 1px #ffd9c036,inset 0 1px 0 #fff1e62e}
+.chips button:hover{background:#ffe9d824}.chips button[aria-pressed=true],#book input:checked+span{background:var(--jewel);color:#fff;box-shadow:inset 0 1px 0 #ffffff59}
+.says{background:linear-gradient(180deg,#fff8f1,#f0dccd);color:#1a0b06}.says a{color:#b3370a}
+.reachout a:first-child{background:var(--pane),#0d090e80}.reachout svg,.quick svg,.whatsapp svg{color:#ff9a66}
+.reachout a:hover,#reach .reachout a:hover{background:var(--jewel);color:#fff}.reachout a:hover svg,.quick:hover svg,.whatsapp:hover svg{color:#fff}
+.quick,.whatsapp{background:linear-gradient(180deg,#2a1a18f0,#0f0a0df0);box-shadow:var(--edge),0 10px 26px -10px #000}
+.quick:hover,.quick:focus-visible,.whatsapp:hover,.whatsapp:focus-visible,#reach .whatsapp:hover{background:var(--jewel)}
+
+/* Game */
+#play,#play p,#play #quip{color:#eaddd4}#play h2{color:var(--ink)}.tally{color:var(--soft)}
+#pad{background:linear-gradient(180deg,#1a1014cc,#0a0709d9);box-shadow:inset 0 0 0 1px #ffd9c02e,inset 0 1px 0 #fff1e64d,0 40px 80px -40px #000}
+#gameEnd{background:var(--pane),#120b0ff5}
+
+/* Two small black holes keep an eye on the contact link. */
+.eyes i{background:radial-gradient(circle at 42% 32%,#fff 0,#fff1e4 40%,#e8c3a6 78%,#b9785099);box-shadow:inset 0 -10px 22px #7d1f0666,0 0 34px -6px #ff8a4573}
+.eyes i:after{width:56%;background:radial-gradient(closest-side,#050308 0 47%,#ffe9d2 50%,#ff9a52 57%,#c23c0a 72%,#5e1a05 88%,#2a0c06)}
+footer#contact>a span{color:#ff7a3c}
+#contact .footing{background:radial-gradient(ellipse,#ff8a4540,transparent 69%)}
+
+/* Journey */
+#tablet{background:#0d090c;box-shadow:inset 0 0 0 1px #8a6a58,inset 0 0 0 3px #261a18,0 0 70px -18px #ff7a3c66,0 1.5vh 2.5vh -1vh #000}
+#monitor{background:#0d090c;border-color:#8a6a58;box-shadow:0 0 90px -20px #ff7a3c80}
+#monitor:after{background:linear-gradient(#1c1213,#5a4035 85%,#2a1a18)}
+#aside,#aside.ink{color:#fff4ea;text-shadow:0 0 4px #050408,0 1px 18px #050408,0 0 40px #050408}
+.stage .hud a{background:#0d090ea6;color:var(--ink);box-shadow:inset 0 0 0 1px #ffd9c038}
+
+/* Dialogs */
+dialog{background:#0d090e;color:var(--ink);box-shadow:var(--edge),0 40px 120px -30px #000}
+dialog::backdrop{background:#050408c7}
+#book .small,#book p{color:var(--soft)}
+
+/* About page */
+#start #scene{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+.pin:has(#scene):after{background:linear-gradient(transparent 58%,#05040880 80%,transparent)}
+.switch button{border-color:#ffd9c066}.switch button:hover{background:var(--pearl);color:#1a0b06}
+#spectral{background-image:radial-gradient(circle at var(--u,55%) var(--v,55%),#fff1e0,#ff7a3c 6%,#5e1a05 10%,#0a0709 17%);-webkit-text-stroke-color:#ffd9c01f}
+.index h2{border-color:#ffd9c03d}.index h2 span{color:#ff9a66}
+#skills,section#contact{color:var(--ink)}
+#skills svg:not(.back svg){stroke:#ff8a45}
+#deck .playing>div:not(.back){background:var(--pane),linear-gradient(170deg,#241619,#0d090e)}
+#deck .playing b{color:#ff9a66}#deck .playing span{border-color:#ffd9c02e}
+#deck .playing .back{background:radial-gradient(circle,#050308 0 21%,#ffe9d2 22%,#ff8a45 24%,#c23c0a 30%,transparent 47%),repeating-radial-gradient(ellipse,transparent 0 8px,#ffb48a26 9px 10px),linear-gradient(150deg,#2c1512,#0a0709);border-color:#ffc7a1;outline-color:#ffc7a199}
+.back svg{background:none;outline:0}
+#reach{color:var(--ink)}#reach input{color:inherit}#reach input::placeholder{color:#c9b8b0}
+#next{background:var(--pane),#0a070ab3}#next:hover{background:var(--jewel)}
+@media(max-width:740px){footer#contact .nudge{font-size:15px;padding:0 5%;text-wrap:balance}}
+dialog{color-scheme:dark;scrollbar-width:thin;scrollbar-color:#ff8a4566 transparent}
+/* No blue flash or text selection when something is tapped. */
+html{-webkit-tap-highlight-color:transparent}
+.mini,button,.card,.uAct a,.pill,.quick{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* The About page, living behind the main one (identity.js). */
+/* Both pages must agree on this, or the browser paints white behind the inner one. */
+html,#inside{color-scheme:dark!important}
+#inside{position:fixed;top:0;left:0;width:100vw;height:100%;border:0;z-index:90;opacity:0;pointer-events:none;background:none}
+#inside.shown{opacity:1;pointer-events:auto}#inside.asleep{visibility:hidden}
+#veil{position:fixed;inset:0;z-index:89;background:#050408;animation:dim .45s ease both}@keyframes dim{from{opacity:0}}
+html.away{overflow:hidden}html.between #space{z-index:88}
+html.away body:not(:has(#space))>:not(#inside){visibility:hidden!important;opacity:0!important}
+html.inside{background:none;overscroll-behavior:none}
+
+/* The link stays readable when the black hole burns behind it. */
+@media(min-width:741px){header .aboutLink{padding:12px 16px;margin:0;border-radius:40px;background:#0d090e8c;box-shadow:inset 0 0 0 1px #ffd9c024}header .aboutLink:hover{background:#0d090ec4}}
+
+/* About, after the sequence: the same dark as the sequence, one screen for the work, once. */
+#archive{padding:clamp(110px,19svh,190px) 5% clamp(80px,14svh,150px);background:linear-gradient(#06040500,#060405b8 34%,#06040500)}
+#skills{background:linear-gradient(#06040500,#06040566 30%,#06040500)}
+#archive #spectral{position:relative;inset:auto;margin:0 -.06em;padding:.06em .06em .14em;font-size:min(5.55vw,14svh);line-height:1;font-weight:470;letter-spacing:-.06em;white-space:nowrap;display:flex;justify-content:space-between;text-transform:none;pointer-events:auto;cursor:default;
+ background:radial-gradient(circle 15vw at var(--u,20%) var(--v,50%),#fff6ea 0,#ffc794 22%,#ff7a3c 48%,#7a2a0e 76%,#4a332b 100%) #4a332b;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
+#archive #spectral i{font-family:Georgia,serif;font-weight:400;letter-spacing:-.055em}
+.works{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:7vw;align-items:start;margin-top:clamp(46px,9svh,96px)}
+.works>p{margin:0;font-size:clamp(21px,2.05vw,38px);line-height:1.24;letter-spacing:-.04em;color:#e9dcd3;text-wrap:pretty}.works>p strong{color:#fff}
+#archive .index{padding:0;border-top:1px solid #ffd9c03d}
+#archive .index a{margin:0;padding:.62em 0;align-items:baseline;border-bottom:1px solid #ffd9c03d;font-size:clamp(23px,2.35vw,44px);letter-spacing:-.05em;line-height:1.15}
+#archive .index a span{font-size:.5em;letter-spacing:-.02em;color:#ff9a66}
+#skills .pin>svg path{stroke-width:2.8px;stroke:#ffb27d}#skills .pin>svg .glow{stroke:#ff6a26;stroke-width:15px;opacity:.13}
+#deck .playing b{display:block;width:1.55em;line-height:0}#deck .playing :is(b,em) svg{display:block;position:static;width:100%;height:auto;fill:currentColor;stroke:none}
+#contact #bits{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+#deck .playing>div:not(.back){overflow:hidden}
+#deck .playing em{display:block;position:absolute;left:50%;top:50%;width:74%;translate:-50% -50%;opacity:.055;pointer-events:none;color:#ff8a45}
+#deck .playing .warm b{color:#ff7a3c}#deck .playing .pale b{color:#ffe9d8}#deck .playing .pale em{color:#ffe9d8}
+@media(min-width:741px){
+ #skills h2{font-size:min(7.4vw,15svh);top:15%;line-height:1}#skills h2 span{margin-left:1.35em}
+ #contact:has(#bits) #talk{font-size:min(8vw,19svh);margin-top:20px}
+}
+@media(max-width:740px){
+ #archive{padding-top:104px}
+ #archive #spectral{display:block;white-space:normal;font-size:min(12.6vw,58px);line-height:1.02;background-image:radial-gradient(circle 44vw at var(--u,20%) var(--v,50%),#fff6ea 0,#ffc794 22%,#ff7a3c 48%,#7a2a0e 76%,#4a332b 100%)}#archive #spectral>*{display:block}
+ .works{display:block;margin-top:34px}.works>p{font-size:min(5.7vw,24px)}#archive .index{margin-top:34px}#archive .index a{font-size:min(5.3vw,24px);white-space:nowrap}#archive .index a span{font-size:.62em}
+}
+/* The logo steps aside while words pass behind it. */
+header .brand{transition:opacity .28s,translate .4s cubic-bezier(.2,.8,.3,1),transform .35s,color .3s}
+body.tight:not(.open) header .brand{opacity:0;translate:0 -12px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){header .brand{transition:none}}
+/* Without graphics support the same figure stands still in the same place. */
+#home.still{background-repeat:no-repeat!important;background-size:100% 100%,min(90svh,60vw) 121svh,min(90svh,60vw)!important;background-position:0 0,82% 5svh,82% 5svh!important}
+@media(max-width:740px){#home.still{background-size:100% 100%,min(106vw,60svh) 81svh,min(106vw,60svh)!important;background-position:0 0,50% 22svh,50% 22svh!important}}

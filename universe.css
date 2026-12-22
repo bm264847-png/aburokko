@@ -1,0 +1,46 @@
+/* Work showcase. Tabs are real links under a canvas that is cut open over them. */
+#work.universe .grid{display:none}
+#work.universe{padding-bottom:0}
+#work.universe>h2{position:relative;z-index:2;pointer-events:none}
+#universe{position:relative;margin:-2vw -5.5556% 0;height:100svh;min-height:600px;overflow:hidden;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+#universe.held{cursor:grabbing}
+#universe>canvas{z-index:50}
+.uTab{position:absolute;left:0;top:0;width:800px;height:544px;transform-origin:0 0;transition:none;overflow:hidden;border-radius:20px;background:#1b1e29;color:white;text-align:left;visibility:hidden;will-change:transform}
+.uTab:active{scale:none}
+.uBar{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:9px;height:44px;padding:0 8px 0 20px;font-size:17px;letter-spacing:-.02em}
+.uBar i{width:11px;height:11px;border-radius:50%;background:#59627c}
+.uBar i:first-child{background:#5d7dff}
+.uBar b{color:inherit;font-weight:550;margin-left:10px}
+.uBar span{margin-left:auto;padding:5px 14px;border-radius:20px;background:#ffffff1c}
+a.uTab .uBar span{background:var(--blue)}
+.uTab img,.uTab video{position:absolute;left:0;top:44px;width:100%;height:500px;object-fit:cover;object-position:top;display:block;pointer-events:none}
+.uTab video{opacity:0;transition:opacity .45s}
+.uTab video.on{opacity:1}
+.uTab:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #a9c0ff59;pointer-events:none}
+.uTab:hover:after{box-shadow:inset 0 0 0 4px #a9c0ffc9}
+.uTab:focus-visible{outline:none}
+.uTab:focus-visible:after{box-shadow:inset 0 0 0 7px #7f9dff}
+.uInfo{position:absolute;z-index:60;right:5%;bottom:7%;width:min(36%,460px);pointer-events:none;text-shadow:0 1px 14px #05060a}
+.uInfo:before{content:'';position:absolute;z-index:-1;inset:-22% -30% -26% -24%;background:radial-gradient(closest-side,#080a14b8,#080a1470 55%,transparent)}
+.uInfo strong{display:block;font-size:clamp(25px,2.65vw,52px);line-height:1.05;letter-spacing:-.06em;font-weight:500;margin-bottom:8px}
+.uAct{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:16px;pointer-events:auto;width:max-content;max-width:100%;text-shadow:none}
+.uAct .pill{background:white;color:black}
+.uAct .more{min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:.25em}
+.uAct [hidden]{display:none}
+.uNav{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:14px;pointer-events:auto;width:max-content;max-width:100%}
+.uNav button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#dfe2eb;color:#0b0c10;font:20px Arial}
+.uNav button:hover,.uAct .pill:hover{background:var(--blue);color:white}
+.uNav button:focus-visible,.uAct :focus-visible{outline:3px solid #7f9dff;outline-offset:3px}
+.uNav span{margin-left:6px}
+@media(max-width:740px){
+ #universe{margin-top:-30px;height:92svh;min-height:560px}
+ .uInfo{left:5%;right:5%;width:auto;bottom:5%}
+ .uInfo strong{margin-bottom:4px}
+ .uAct .pill{height:46px;font-size:15px}
+ .uAct{margin-top:12px}.uNav{margin-top:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #universe{height:100svh;min-height:320px}
+ .uInfo{bottom:5%}.uNav,.uAct{margin-top:8px}
+}
+@media(max-width:740px){.uInfo:before{inset:-4% 34% -16% -22%;opacity:.75}}
