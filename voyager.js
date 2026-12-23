@@ -98,6 +98,8 @@ const voyager=(()=>{
   const live=!reduced&&!!renderer&&show!==null
   if(live&&show===undefined)warm()
   // Where the leap begins.
+  // A jump straight to Contact gets here before the journey has been measured.
+  screenBox||=entrance.layout(p)
   const spot=actor.where(p,t,p<.92?{x:screenBox.cx,y:screenBox.cy,w:screenBox.width,h:screenBox.height}:null)
   let sx=spot.x,sy=spot.y+(p<.5?-d:Math.max(0,-d)),size=spot.size,seen=p<.5?1-smooth(.198,.222,p):smooth(.944,.957,p)
   J.set(spot.r);who.a=spot.who.a;who.b=spot.who.b;who.fa=spot.who.fa;who.fb=spot.who.fb
