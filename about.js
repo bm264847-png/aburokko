@@ -85,7 +85,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.inert)toggleMenu()})
 function go(y){scrollTo({top:y,behavior:quiet?'instant':'smooth'})}
 let playing=null
 const play=$('#explore')
-function pauseLight(){playing=null;play.textContent='▶ Play the fire sequence'}
+function pauseLight(){playing=null;play.textContent='▶ Sit back, I’ll scroll for you'}
 function scrubLight(now){
  if(playing===null)return
  const at=Math.min(.89,(now-playing)/28000)
@@ -110,7 +110,27 @@ addEventListener('wheel',e=>{
 let first,deckTop,deckHigh,contactTop
 const deck=$('#skills'),measure=()=>{first=$('#start').offsetHeight;deckTop=deck.offsetTop;deckHigh=deck.offsetHeight;contactTop=$('#contact').offsetTop}
 measure();new ResizeObserver(measure).observe(document.body);addEventListener('resize',measure)
-addEventListener('enter',()=>{p=0;pauseLight()})
+// The story is told one line at a time. What it is about is shown, never explained.
+const tale=[...document.querySelectorAll('#theory .lines p')],omens=[...document.querySelectorAll('#theory .sign')]
+let told=-1
+function tell(){
+ const eye=H*(W<741?.62:.54);let best=0,gap=1e9
+ tale.forEach((line,i)=>{const r=line.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-eye);if(d<gap){gap=d;best=i}})
+ if(best===told)return
+ told=best;tale.forEach((line,i)=>line.classList.toggle('on',i===best))
+ omens.forEach((sign,i)=>sign.classList.toggle('on',i===+tale[best].dataset.omen))
+}
+$('#theory').classList.add('telling')
+new IntersectionObserver(([e])=>{removeEventListener('scroll',tell);if(e.isIntersecting){addEventListener('scroll',tell,{passive:true});tell()}}).observe($('#theory'))
+// Whoever came for the logo does not have to find it: the page scrolls itself there.
+let soon=0
+const guide=()=>{if(quiet)return;clearTimeout(soon);soon=setTimeout(()=>{if(scrollY<H*.2&&playing===null)play.click()},1100)}
+for(const event of ['wheel','touchstart','keydown','rest'])addEventListener(event,()=>clearTimeout(soon),{passive:true})
+addEventListener('enter',e=>{p=0;pauseLight();clearTimeout(soon);if(e.detail)guide()})
+// Nobody gets a straight answer.
+const replies=['Yes.','It hasn’t blinked at you yet. I’d take that as a good sign.','He never called back, so I can’t ask him.','You’re the first person to ask twice.','Lower your voice.']
+let asked=0
+$('#planned').onclick=()=>{const r=$('#reply');r.textContent=replies[asked++%replies.length];$('#planned').textContent='Ask again';if(!quiet)r.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})}
 function animate(now){
  requestAnimationFrame(animate)
  let dt=Math.min(.08,(now-prev)/1000);prev=now
@@ -141,4 +161,4 @@ function animate(now){
  
 }
 const built=!gpu?[]:scenes.map(([scene,into])=>{gpu.setRenderTarget(into);const done=gpu.compileAsync(scene,cam);gpu.setRenderTarget(null);return done})
-Promise.race([Promise.all(built),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{document.body.classList.add('drawn');requestAnimationFrame(animate)})
+Promise.race([Promise.all(built),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{document.body.classList.add('drawn');requestAnimationFrame(animate);if(!door.inside&&location.hash==='#logo')guide()})

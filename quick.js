@@ -1,19 +1,12 @@
-// Hide the floating WhatsApp shortcut where the large contact buttons are,
-// and lower it on phones while the "something cool" button is in view.
+// On a phone the talk button arrives once the opening is behind you.
 (()=>{
- const button=document.querySelector('.quick'),seen=new Set
- const watch=new IntersectionObserver(list=>{
-  for(const e of list)e.isIntersecting?seen.add(e.target):seen.delete(e.target)
-  button.classList.toggle('away',seen.size>0)
- },{threshold:.1})
- document.querySelectorAll('#home,#contact,#reach,#play'+(innerWidth<741?',#siteList,#skills':'')).forEach(el=>watch.observe(el))
- const cool=document.querySelector('#coolHere')
- if(cool)new IntersectionObserver(([e])=>button.classList.toggle('low',e.isIntersecting)).observe(cool)
+ const first=document.querySelector('#home,#start'),look=()=>document.body.classList.toggle('far',scrollY>first.offsetHeight-innerHeight*.6)
+ addEventListener('scroll',look,{passive:true});addEventListener('resize',look);look()
 })()
 ;(()=>{
  // The header gets its soft backdrop only while a text section sits behind it,
  // on the same line where the header switches between light and dark.
- const texts=[...document.querySelectorAll('#about,#play,#archive,#reach')]
+ const texts=[...document.querySelectorAll('#hook,#theory,#archive,#reach')]
  const check=()=>document.body.classList.toggle('under',texts.some(el=>{const r=el.getBoundingClientRect();return r.top<50&&r.bottom>50}))
  addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check()
 })()

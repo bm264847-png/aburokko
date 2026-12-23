@@ -43,7 +43,7 @@
   const {name,status,image,url}=projects[id],el=make(url?'a':'button','uTab')
   if(url){el.href=url;el.target='_blank';el.rel='noopener';el.draggable=false}else{el.type='button';el.onclick=()=>showProject(projects[id])}
   const bar=make('span','uBar'),img=make('img')
-  bar.append(make('i'),make('i'),make('i'),make('b','',name),make('span','',url?'Visit live site ↗':'See details'))
+  bar.append(make('i'),make('i'),make('i'),make('b','',name),make('span',url?'':'plain',url?'Visit live site ↗':status))
   img.src=image;img.alt='';img.draggable=false
   el.append(bar,img)
   el.setAttribute('aria-label',url?name+', visit live site (opens in a new tab)':name+', '+status+', see details')
@@ -54,10 +54,10 @@
   return {el,hole,id}
  })
  const info=make('div','uInfo')
- info.innerHTML='<div aria-live="polite"><strong></strong><small></small></div><div class="uAct"><a class="pill" target="_blank" rel="noopener">Visit live site <span>↗</span></a><button type="button" class="more"></button></div><div class="uNav"><button type="button" aria-label="Previous website">←</button><button type="button" aria-label="Next website">→</button><span>Swipe to spin</span></div>'
+ // One control under the site. Everything else is done on the site itself, as the hand below shows.
+ info.innerHTML='<div aria-live="polite"><strong></strong><small></small></div><div class="uAct"><button type="button" class="more"><i></i><i></i><i></i><span>Details</span></button></div>'
  host.append(view,info)
- const [back,next]=info.querySelectorAll('.uNav button'),visit=info.querySelector('.pill'),more=info.querySelector('.more')
- back.onclick=()=>go(-1);next.onclick=()=>go(1)
+ const more=info.querySelector('.more'),touchy=lite||matchMedia('(hover:none)').matches
  more.onclick=()=>showProject(projects[stops[shown]])
  work.append(host);work.classList.add('universe')
  // The heading leaves before it can slide under the fixed navigation.
@@ -303,10 +303,62 @@
   shown=now;frontSince=clock;stopClip()
   const item=projects[stops[now]]
   info.querySelector('strong').textContent=item.name
-  info.querySelector('small').textContent=item.status
-  visit.hidden=!item.url;if(item.url)visit.href=item.url
-  more.textContent=item.url?'About this project':'See details'
+  info.querySelector('small').textContent=item.status+(item.url?(touchy?', tap it to visit':', click it to visit'):'')
+  more.setAttribute('aria-label','Details about '+item.name)
  }
+ // ---- The demonstration ------------------------------------------------
+ // A ghost hand spins the dome, spins it back, then presses the live site and it opens.
+ // It leaves the moment a visitor does something, and never returns once they have the idea.
+ const live=Math.max(0,projects.findIndex(p=>p.url)),between=(a,b,t)=>{const k=clamp((t-a)/(b-a),0,1);return k*k*(3-2*k)}
+ const ghost=make('div','uHand'+(touchy?' touch':'')),told=make('b'),trail=make('div','uTrail'),opened=make('div','uOpen'),page=make('img')
+ ghost.innerHTML='<i></i>'+(touchy
+  ?'<svg viewBox="0 0 46 60"><path d="M13 8a5 5 0 0 1 10 0v17c1-4.6 8.600-4.400 9 .6 1.600-3.800 7.600-3 7.700 1.500 1.700-2.500 5.300-1.400 5.300 2.200V41c0 11-7 17-16.500 17h-2C19.500 58 15 54 12 49L3.500 35.500C1 31 6.500 27.600 10 31l3 3.200z"/></svg>'
+  :'<svg viewBox="0 0 34 44"><path d="M3 2v33l8.200-7.400 5.600 13 6.600-2.800-5.600-12.800H29z"/></svg>')
+ ghost.append(told);page.alt='';opened.append(make('span','',(()=>{try{return new URL(projects[live].url).host}catch{return projects[live].name}})()),page)
+ for(const el of [ghost,trail,opened]){el.setAttribute('aria-hidden','true');host.append(el)}
+ let demo=null,arrived=false,learnt=false,played=0,rest=.3,growing=null
+ const at=(el,x,y,s=1)=>el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(3)+')'
+ function stopDemo(){
+  if(!demo)return
+  if(hold?.id==='demo'){hold=null;target=Math.round(pos)}
+  demo=null;rest=1.6;ghost.style.opacity=trail.style.opacity=0
+  host.classList.remove('opened')
+  if(growing){growing.updatePlaybackRate(-3);growing.play();growing=null}
+ }
+ function openPage(){
+  const h=host.getBoundingClientRect(),r=tabs[live].el.getBoundingClientRect()
+  const w=narrow?W*.78:Math.min(W*.72,(H*.84-40)*1.6),tall=narrow?Math.min(H*.84,w*1.95+40):w/1.6+40,x=(W-w)/2,y=(H-tall)/2
+  Object.assign(opened.style,{left:x+'px',top:y+'px',width:w+'px',height:tall+'px'})
+  host.classList.add('opened')
+  growing=opened.animate([{opacity:0,transform:'translate('+(r.left-h.left-x)+'px,'+(r.top-h.top-y)+'px) scale('+r.width/w+','+r.height/tall+')'},{opacity:1,offset:.25},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'})
+ }
+ function demonstrate(dt){
+  if(!demo){
+   if(!arrived||learnt||played>1||hold||Math.abs(vel)>.6||Math.abs(target-pos)>.12||(rest-=dt)>0)return
+   if(((target%total)+total)%total!==live){turnTo(live);return}
+   const h=host.getBoundingClientRect(),r=tabs[live].el.getBoundingClientRect()
+   if(!r.width)return
+   demo={t:0,step:0,base:Math.round(target),x:r.left-h.left+r.width*.5,y:r.top-h.top+r.height*.6}
+   page.src=narrow&&projects[live].phone||projects[live].image
+  }
+  const d=demo,t=d.t+=dt,A=W*(narrow?.84:.73),B=W*(narrow?.16:.28)
+  const x=t<2.2?lerp(A,B,between(.75,1.7,t)):t<3.6?lerp(B,A,between(2.3,3.25,t)):lerp(A,d.x,between(3.6,4.35,t))
+  const y=d.y+Math.sin(between(3.6,4.35,t)*PI)*H*.04+(1-between(0,.5,t))*30
+  const grab=()=>hold={id:'demo',start:x,x,pos,moved:true}
+  const let_go=n=>{if(hold?.id==='demo')hold=null;target=d.base+n;d.from=null}
+  const does=[[.65,()=>{grab();d.from=x}],[1.8,()=>let_go(1)],[2.2,()=>{grab();d.from=x}],[3.4,()=>let_go(0)],[4.65,openPage],[6.7,()=>{host.classList.remove('opened');growing?.updatePlaybackRate(-1.3);growing?.play();growing=null}],[7.9,()=>{demo=null;played++;rest=7}]]
+  while(demo&&d.step<does.length&&t>=does[d.step][0])does[d.step++][1]()
+  if(hold?.id==='demo')hold.x=x
+  const down=hold?.id==='demo'||t>4.5&&t<4.85
+  const line=t<3.6?(touchy?'Swipe to spin':'Drag to spin'):t<4.9?(touchy?'Tap to visit':'Click to visit'):t<6.7?'You’re in.':'Your turn.'
+  if(told.textContent!==line)told.textContent=line
+  told.style.marginLeft=(clamp(x,90,W-104)-x).toFixed(1)+'px'
+  ghost.classList.toggle('down',down)
+  ghost.style.opacity=demo?between(0,.4,t)*(1-between(7.4,7.9,t)):0;at(ghost,x,y)
+  trail.style.opacity=demo&&d.from!=null?.9:0
+  if(d.from!=null){trail.style.width=Math.abs(x-d.from)+'px';trail.classList.toggle('back',x>d.from);at(trail,Math.min(x,d.from),y)}
+ }
+ new IntersectionObserver(([e])=>{arrived=e.intersectionRatio>=.6;if(!arrived){stopDemo();rest=.3}},{threshold:[0,.6]}).observe(host)
  // The site at the front plays its part of the existing showreel once.
  // Turkey Trainings keeps its still: its clip passes through empty frames.
  let clip=null
@@ -346,7 +398,7 @@
  }
  function draw(dt){
   const calm=calmly.matches,step=narrow?.62:.8
-  if(!calm)clock+=dt
+  if(!calm){clock+=dt;demonstrate(dt)}
   if(hold?.moved){
    const want=hold.pos-(hold.x-hold.start)/(W*(narrow?.85:.46)),old=pos
    pos=calm?want:lerp(pos,want,1-Math.exp(-dt*22));vel=lerp(vel,(pos-old)/Math.max(dt,.004),.35)
@@ -400,8 +452,8 @@
 
  // ---- Hand control -----------------------------------------------------
  host.addEventListener('pointerdown',e=>{
-  dragged=false
-  if(e.button||hold||e.target.closest('.uAct,.uNav'))return
+  dragged=false;stopDemo()
+  if(e.button||hold||e.target.closest('.uAct'))return
   hold={id:e.pointerId,start:e.clientX,x:e.clientX,pos,moved:false}
  })
  host.addEventListener('pointermove',e=>{
@@ -410,11 +462,13 @@
   ray=e.pointerType==='mouse'?aim:null
   if(!hold||hold.id!==e.pointerId)return
   hold.x=e.clientX
-  if(!hold.moved&&Math.abs(hold.x-hold.start)>7){hold.moved=true;hold.pos=pos;host.setPointerCapture(e.pointerId);host.classList.add('held')}
+  if(!hold.moved&&Math.abs(hold.x-hold.start)>7){hold.moved=learnt=true;hold.pos=pos;host.setPointerCapture(e.pointerId);host.classList.add('held')}
   wake()
  })
  function release(e){
   if(!hold||hold.id!==e.pointerId)return
+  // A finger that lands on a site is handed over to the dome mid-swipe. That is not letting go.
+  if(e.type==='lostpointercapture'&&e.target!==host)return
   dragged=hold.moved
   if(hold.moved){
    const from=Math.round(hold.pos)
@@ -428,16 +482,16 @@
  addEventListener('pointerup',release)
  host.addEventListener('pointerleave',()=>{ray=null;aim.set(0,0)})
  host.addEventListener('dragstart',e=>e.preventDefault())
- host.addEventListener('click',e=>{if(dragged){e.preventDefault();e.stopPropagation();dragged=false}},true)
+ host.addEventListener('click',e=>{learnt=true;if(dragged){e.preventDefault();e.stopPropagation();dragged=false}},true)
  host.addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
-  e.preventDefault();go(e.key==='ArrowLeft'?-1:1)
+  e.preventDefault();learnt=true;stopDemo();go(e.key==='ArrowLeft'?-1:1)
   if(e.target.classList.contains('uTab'))tabs[stops[((target%total)+total)%total]].el.focus({preventScroll:true})
  })
  let side=0,rested
  host.addEventListener('wheel',e=>{
   if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return
-  e.preventDefault();side+=e.deltaX
+  e.preventDefault();learnt=true;stopDemo();side+=e.deltaX
   if(Math.abs(side)>90){go(Math.sign(side));side=0}
   clearTimeout(rested);rested=setTimeout(()=>side=0,180)
  },{passive:false})

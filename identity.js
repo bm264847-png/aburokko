@@ -23,7 +23,7 @@ const door=(()=>{
   addEventListener('hush',e=>tell({hush:e.detail}))
   addEventListener('message',e=>{
    const m=e.source===parent&&e.data?.door;if(!m)return
-   if(m.enter){scrollTo({top:0,behavior:'instant'});dispatchEvent(new Event('enter'));wake()}
+   if(m.enter){scrollTo({top:0,behavior:'instant'});dispatchEvent(new CustomEvent('enter',{detail:m.logo}));wake()}
    if(m.rest){rest();shut()}
    if('hush' in m)dispatchEvent(new CustomEvent('hushed',{detail:m.hush}))
   })
@@ -42,8 +42,8 @@ const door=(()=>{
   })
   return api
  }
- let refused=false,greeted=false
- const work=()=>!refused&&document.querySelector('#about a[href="about.html"]')&&!((navigator.deviceMemory||8)<3||navigator.connection?.saveData)
+ let refused=false,greeted=false,logo=false
+ const work=()=>!refused&&document.querySelector('#hook')&&!((navigator.deviceMemory||8)<3||navigator.connection?.saveData)
  let frame=null,ready=false,open=false,wanted=false,pushed=false,veil=null,late=0
  const tell=m=>frame?.contentWindow?.postMessage({door:m},'*')
  const load=()=>{
@@ -51,7 +51,7 @@ const door=(()=>{
   frame=document.createElement('iframe');frame.id=frame.name='inside';frame.title='About Ahmed Aburokko';frame.src='about.html'
   frame.tabIndex=-1;frame.setAttribute('aria-hidden','true')
   // Some places do not allow a page within a page. Then the link works the plain way.
-  frame.onload=()=>setTimeout(()=>{if(greeted)return;refused=true;frame.remove();if(wanted)location.assign('about.html')},250)
+  frame.onload=()=>setTimeout(()=>{if(greeted)return;refused=true;frame.remove();if(wanted)location.assign('about.html'+(logo?'#logo':''))},250)
   document.body.append(frame)
  }
  // Between the two pages lies the same deep space: one melts into it, the other comes out.
@@ -66,7 +66,7 @@ const door=(()=>{
   wanted=false;clearTimeout(late);open=true;settle()
   api.sky={y:scrollY/innerHeight,covered:false};rest()
   frame.classList.remove('asleep');frame.tabIndex=0;frame.removeAttribute('aria-hidden')
-  root.classList.add('between');tell({enter:1})
+  root.classList.add('between');tell({enter:1,logo})
   fade(sky(),[{opacity:0},{opacity:1}],0,280)
   fade(frame,[scaled(0,1.035),scaled(1,1)],170,520).then(()=>{
    if(!open)return
@@ -75,13 +75,13 @@ const door=(()=>{
  }
  api.enter=(push=true)=>{
   if(open||wanted)return
-  if(!work())return location.assign('about.html')
+  if(!work())return location.assign('about.html'+(logo?'#logo':''))
   load();wanted=true
   if(push)try{history.scrollRestoration='manual';history.pushState({about:1},'');pushed=history.state?.about===1}catch{pushed=false}
   if(ready)return show()
   // Tapped before it was awake: the page dims until it is.
   veil=document.createElement('div');veil.id='veil';document.body.append(veil)
-  late=setTimeout(()=>{if(wanted)location.assign('about.html')},9000)
+  late=setTimeout(()=>{if(wanted)location.assign('about.html'+(logo?'#logo':''))},9000)
  }
  const close=hash=>{
   if(!open)return
@@ -115,7 +115,7 @@ const door=(()=>{
   if(open&&!e.state?.about){pushed=false;close()}
   else if(!open&&e.state?.about){pushed=true;api.enter(false)}
  })
- addEventListener('click',e=>{if(/^about\.html/.test(target(e))&&work()){e.preventDefault();api.enter()}})
+ addEventListener('click',e=>{const to=target(e);if(/^about\.html/.test(to)&&work()){e.preventDefault();logo=/#logo/.test(to);api.enter()}})
  document.addEventListener('DOMContentLoaded',()=>{
   if(!work())return
   if(history.state?.about)try{history.replaceState(null,'')}catch{}
@@ -127,7 +127,7 @@ const door=(()=>{
    if(!near||performance.now()-moved<450||document.readyState!=='complete'||document.querySelector('.stage.playing'))return void(near&&setTimeout(quietly,200))
    self.requestIdleCallback?requestIdleCallback(load,{timeout:900}):load()
   }
-  new IntersectionObserver(([e])=>{const was=near;near=e.isIntersecting;if(near&&!was)quietly()},{rootMargin:'90% 0px'}).observe(document.querySelector('#about'))
+  new IntersectionObserver(([e])=>{const was=near;near=e.isIntersecting;if(near&&!was)quietly()},{rootMargin:'90% 0px'}).observe(document.querySelector('#hook'))
   document.querySelector('#toggle').addEventListener('click',()=>setTimeout(load,800))
  })
  return api

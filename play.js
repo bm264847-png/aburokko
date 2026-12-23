@@ -19,7 +19,7 @@ const hop=(el,high=16)=>{
   [2,2,'Talking to strangers online. <strong>Your mom warned you about this.</strong>'],
   [2,5,'Wow. Not even a goodbye. <strong>So that’s why you’re single.</strong>']
  ]
- const pokes=[[2,2,'I study software engineering so strangers can poke me.'],[2,0,'I’m not ignoring you. I’m loading.'],[0,5,'I set boundaries. You clicked through them.'],[1,5,'Again and I’ll open a pop-up. With a newsletter.'],[2,4,'Five pokes, zero emails. <a href="#play">At least play my game ↓</a>']]
+ const pokes=[[2,2,'I study software engineering so strangers can poke me.'],[2,0,'I’m not ignoring you. I’m loading.'],[0,5,'I set boundaries. You clicked through them.'],[1,5,'Again and I’ll open a pop-up. With a newsletter.'],[2,4,'Five pokes, zero emails. <a href="#play">At least play my game →</a>']]
  let poked=0,quietDown
  function say(text){
   says.innerHTML=text;says.classList.add('on');clearTimeout(quietDown)
@@ -38,7 +38,7 @@ const hop=(el,high=16)=>{
  }
  says.onclick=e=>{
   if(!e.target.closest('a'))return
-  e.preventDefault();$('#play').scrollIntoView({behavior:reduce?'instant':'smooth'})
+  e.preventDefault();room('playRoom')
  }
  chips.forEach((chip,i)=>chip.onclick=()=>{
   const [sheet,frame,text]=answers[i]
@@ -69,7 +69,7 @@ const hop=(el,high=16)=>{
  const fill=t=>{t.what=junk[upNext++%junk.length];t.el.textContent=t.what[0];t.el.setAttribute('aria-label','Feed the black hole: '+t.what[0]);t.wide=t.el.offsetWidth;t.high=t.el.offsetHeight;t.fall=0;t.far=reduce?0:1}
  const eat=(t,loud)=>{
   if(t.fall)return
-  if(loud){const [,sheet,frame,text]=t.what;fed++;quietAt=performance.now()+9000;pose(mini,sheet,frame);hop(mini,18);say(fed%6?text:'Six down. <a href="#play">Now try building one ↓</a>');navigator.vibrate?.(10)}
+  if(loud){const [,sheet,frame,text]=t.what;fed++;quietAt=performance.now()+9000;pose(mini,sheet,frame);hop(mini,18);say(fed%6?text:'Six down. <a href="#play">Now try building one →</a>');navigator.vibrate?.(10)}
   if(reduce){fill(t);lay();return}
   t.fall=.001;t.el.style.pointerEvents='none'
  }
@@ -140,11 +140,14 @@ const hop=(el,high=16)=>{
  const W=360,H=440,tall=30,floor=H-46,wide=204
  const names=['Footer','Contact form','Reviews','Gallery','Prices','About us','Big promise','Menu','Bigger logo','Newsletter','Cookie banner','Dark mode','Even bigger logo','Live chat','Pop-up (sorry)','Confetti','FAQ nobody reads','Secret page','Logo, but huge','Easter egg']
  const looks=[['#7d1f06','#ffe9d8'],['#fff1e6','#1a0b06'],['#e5a37c','#1a0b06'],['#ff7a3c','#220b02'],['#fff1e6','#1a0b06'],['#4b2438','#ffe6ee']]
- const lines={2:'Two sections. <strong>Some agencies would invoice now.</strong>',4:'Client: “Make the <strong>logo bigger</strong>.” It’s the only thing on the page.',7:'Client: “My nephew could do this.” <strong>So where is he?</strong>',10:'Ten. The client now prefers <strong>version one</strong>.',14:'final_v2_REAL_final. <strong>We both know it isn’t.</strong>',19:'Your boss thinks you’re in a meeting. <strong>So does mine.</strong>',25:'You’ve now outlasted <strong>all my gym memberships</strong>.',35:'Go home. <strong>They’ve changed the locks.</strong>'}
+ const lines={2:'Two sections. <strong>Some agencies would invoice now.</strong>',4:'Client: “Make the <strong>logo bigger</strong>.” It’s the only thing on the page.',7:'Client: “My nephew could do this.” <strong>So where is he?</strong>',10:'Ten. <strong>Fine. I was wrong.</strong> Don’t screenshot this.',14:'final_v2_REAL_final. <strong>We both know it isn’t.</strong>',19:'Your boss thinks you’re in a meeting. <strong>So does mine.</strong>',25:'You’ve now outlasted <strong>all my gym memberships</strong>.',35:'Go home. <strong>They’ve changed the locks.</strong>'}
  const cheers=['Pixel perfect.','Disgustingly good.','Your mother was wrong about you.','My designer is crying. I’m the designer.','Do you have friends?']
  let state='idle',tower,block,bits=[],combo=0,score=0,best=0,cam=0,zoom=1,shake=0,seen=false,running=false,last=0,overAt=0,ratio=0,tone
  try{best=+localStorage.getItem('stackBest')||0}catch{}
  $('#best').textContent=best
+ // The button outside remembers how the dare went.
+ const dare=()=>{if(best)$('#dare').textContent=best<10?'Your best: '+best+'. Ouch.':'Your best: '+best+'. Lucky.'}
+ dare()
 
  function next(){
   const top=tower[tower.length-1],left=tower.length%2
@@ -173,7 +176,7 @@ const hop=(el,high=16)=>{
   quip.innerHTML='Tap to <strong>drop</strong>. Line it up.';pose(coach,2,0);wake()
   // Bring the whole board on screen before the first drop.
   const r=pad.getBoundingClientRect()
-  if(r.bottom>innerHeight-8||r.top<90)scrollBy({top:r.bottom-innerHeight+14,behavior:reduce?'instant':'smooth'})
+  if(r.bottom>innerHeight-8||r.top<90)$('#playRoom').scrollBy({top:r.bottom-innerHeight+14,behavior:reduce?'instant':'smooth'})
  }
  function drop(){
   const under=tower[tower.length-1],y=floor-tall*(tower.length+1)
@@ -193,7 +196,7 @@ const hop=(el,high=16)=>{
    block.x=left;block.w=right-left
   }
   tower.push(block);score++;$('#score').textContent=score
-  if(lines[score]&&combo<2)quip.innerHTML=lines[score]
+  if(lines[score]&&(combo<2||score===10))quip.innerHTML=lines[score]
   next()
  }
  function finish(){
@@ -201,9 +204,9 @@ const hop=(el,high=16)=>{
   state='over';overAt=performance.now();shake=reduce?0:1;pad.style.touchAction='';pad.setAttribute('aria-label','Play again')
   pose(coach,1,5);hop(coach,8);navigator.vibrate?.(60)
   const record=score>best
-  if(record){best=score;$('#best').textContent=best;try{localStorage.setItem('stackBest',best)}catch{}}
+  if(record){best=score;$('#best').textContent=best;try{localStorage.setItem('stackBest',best)}catch{}dare()}
   $('#endScore').textContent=score+(score===1?' section':' sections')
-  $('#endLine').textContent=(record&&score>2?'New best! ':'')+(score<3?'That lasted as long as my New Year’s resolutions.':score<7?'“It worked on my computer.” Beautiful last words.':score<12?'So close. We’ll put that on the gravestone.':score<20?'It died doing what it loved: almost working.':'Incredible. Nobody will believe you. Nobody asked, either.')
+  $('#endLine').textContent=(record&&score>2?'New best! ':'')+(score<3?'That lasted as long as my New Year’s resolutions.':score<7?'“It worked on my computer.” Beautiful last words.':score<10?'So close to 10. We’ll put that on the gravestone.':score<14?'You got your 10. I was wrong. Tell no one.':score<20?'It died doing what it loved: almost working.':'Incredible. Nobody will believe you. Nobody asked, either.')
   quip.innerHTML='So who’s building your real one? <strong>Not you, obviously.</strong>'
   setTimeout(()=>{if(state==='over')end.hidden=false},650)
  }

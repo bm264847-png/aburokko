@@ -5,6 +5,7 @@ const projects = [
     "status": "Live website",
     "description": "Study in Türkiye, or learn to <strong>fly a plane</strong>? Students can explore their options, browse professional courses and find a route into pilot training. I used a rotating globe and flight-board details to connect those paths.",
     "image": "assets/0.webp",
+    "phone": "assets/0-phone.webp",
     "url": "https://bm264847-png.github.io/",
     "reelSlot": 0
   },

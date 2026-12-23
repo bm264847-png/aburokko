@@ -95,7 +95,7 @@ void main(){
   for(let i=0;i<2;i++)soft[i]+=(aim[i]-soft[i])*(1-Math.exp(-dt*4));turn+=(api.spin-turn)*(1-Math.exp(-dt*18))
   for(const r of rings)r[2]+=dt
   const min=Math.min(W,H),y=top/H,n=Math.round(y*.36/1.35-.1),odd=n&1,tall=H>W
-  const z=min*(tall?.044:.046)*(odd?1:1.35),x=W*(tall?.86:odd?.555:.80)
+  const z=min*(tall?.044:.046)*(odd?1:1.35),x=W*(tall?.86:odd?.90:.80)
   gl.uniform2f(u.size,view.width,view.height);gl.uniform1f(u.unit,min*k);gl.uniform1f(u.dpr,k);gl.uniform1f(u.veil,tall||document.querySelector('#start')?.5:.85);gl.uniform1f(u.time,calm.matches?20:ms*.001)
   gl.uniform1f(u.y,calm.matches?0:y);gl.uniform1f(u.spin,turn);gl.uniform1f(u.rush,api.rush);gl.uniform2f(u.look,...soft)
   gl.uniform3f(u.far,x/min,(n*1.35+.42-y*.36)*H/min,z/min);gl.uniform4fv(ripple,rings.flat())

@@ -1,7 +1,6 @@
 document.body.classList.add('dark')
 const dialog=$('dialog'),detail=$('#detail')
 
-$('#work sup').textContent=String(projects.length).padStart(2,'0')
 function showProject({name,status,description,image,url}){
  detail.innerHTML='<img src="'+image+'" alt="'+name+' homepage"><article><small>'+status+'</small><h2>'+name+'</h2><p>'+description+'</p>'+(!url?'':'<a class="pill" target="_blank" rel="noopener" href="'+url+'">Visit site ↗</a>')+'</article>'
  dialog.showModal()
@@ -14,16 +13,6 @@ projects.forEach(item=>{
  else card.onclick=()=>showProject(item)
  $('.grid').append(card)
 })
-// Never replay removed projects in the prerecorded reel.
-if(![0,1,2].every(n=>projects.some(item=>item.reelSlot===n)))$('#show').style.display='none'
-$('#show').onclick=()=>{
- if(!menu.inert)toggleMenu()
- detail.className='reel'
- detail.innerHTML='<video playsinline autoplay muted controls loop src="assets/reel.mp4?v=2" aria-label="Website showreel"></video><div></div>'
- let video=$('#detail video'), caption=$('#detail div')
- function label(){if(!video.isConnected)return;let k=Math.min(2,Math.floor(video.currentTime/3.75));const item=projects.find(p=>p.reelSlot===k);caption.textContent=item?item.name+' · '+item.status:''}
- label();video.ontimeupdate=label;dialog.showModal()
-}
 $('.close').onclick=()=>dialog.close()
 dialog.onclose=()=>{let video=$('#detail video');if(video){video.ontimeupdate=null;video.pause()}detail.replaceChildren();detail.className=''}
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
@@ -77,9 +66,18 @@ document.querySelectorAll('a[href^="#"]').forEach(link=>link.onclick=e=>{
  e.preventDefault();stop();if(!menu.inert)toggleMenu()
  $(link.hash).scrollIntoView({behavior:reduce?'instant':'smooth'})
 })
+// The living logo borrows the journey's graphics surface, just before the journey draws its own picture.
+let atom=null
+if(renderer)new IntersectionObserver(([e],watch)=>{if(e.isIntersecting){watch.disconnect();atom=logoAtom.show($('#atom'),renderer)}},{rootMargin:'60% 0px'}).observe($('#hook'))
+else $('#hook .atom').innerHTML=$('.brand').innerHTML
+// The games wait behind their buttons and open over the page.
+const room=id=>{for(const r of document.querySelectorAll('dialog.room[open]'))r.close();const r=$('#'+id);r.showModal();r.scrollTop=0}
+document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>room(b.dataset.room))
+document.querySelectorAll('dialog.room').forEach(r=>{r.querySelector('.close').onclick=()=>r.close()})
 function frame(ms){
  requestAnimationFrame(frame)
  let t=reduce?0:ms*.001,dt=Math.min(.06,(ms-prev)/1000);prev=ms
+ atom?.(ms)
  if(playing){
   run=Math.min(finish,run+dt)
   if(run===finish){
