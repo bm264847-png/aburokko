@@ -46,6 +46,92 @@ const hop=(el,high=16)=>{
   answer.innerHTML=text;pose(mini,sheet,frame);hop(mini);says.classList.remove('on')
   if(!reduce)answer.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})
  })
+
+ // A small black hole with everything that ruins a website going round it.
+ // Tap one and it falls in. Now and then the hole helps itself.
+ const feed=$('#feed'),sky=feed.querySelector('canvas'),g=sky.getContext('2d'),{sin,cos,min,max,PI,random}=Math,TAU=PI*2
+ const junk=[
+  ['Cookie banner',2,1,'Nobody ever read it. <strong>Not even the lawyer.</strong>'],
+  ['Pop-up',2,5,'It asked for your email <strong>before your name.</strong>'],
+  ['Autoplay music',2,2,'<strong>2007 called.</strong> The hole hung up.'],
+  ['Lorem ipsum',1,5,'It was live for <strong>three years.</strong>'],
+  ['Stock handshake',2,1,'Those two men <strong>have never met.</strong>'],
+  ['Comic Sans',2,2,'Last seen <strong>on a gravestone.</strong>'],
+  ['Slow loading',1,5,'Your client had <strong>grandkids</strong> by the time it opened.'],
+  ['Chatbot',2,5,'“I didn’t get that.” <strong>It gets it now.</strong>'],
+  ['12 fonts',2,1,'<strong>Ransom notes</strong> have more discipline.'],
+  ['Bigger logo',2,2,'The client cried. <strong>The hole didn’t.</strong>'],
+  ['CAPTCHA',1,5,'It couldn’t prove <strong>it wasn’t a snack.</strong>'],
+  ['Error 404',2,1,'It’s not lost anymore. <strong>It’s just gone.</strong>']
+ ]
+ let hole=null,w=0,h=0,k=1,turn=0,gulp=0,seen=false,going=false,then=0,upNext=0,fed=0,pace=1,slow=false,quietAt=performance.now()+6000
+ const count=innerWidth<=740?6:7,tags=[],sparks=Array.from({length:230},()=>({a:random()*TAU,r:1.45+2.7*random()**1.6,s:.5+random(),b:random()})),bits=[]
+ const fill=t=>{t.what=junk[upNext++%junk.length];t.el.textContent=t.what[0];t.el.setAttribute('aria-label','Feed the black hole: '+t.what[0]);t.wide=t.el.offsetWidth;t.high=t.el.offsetHeight;t.fall=0;t.far=reduce?0:1}
+ const eat=(t,loud)=>{
+  if(t.fall)return
+  if(loud){const [,sheet,frame,text]=t.what;fed++;quietAt=performance.now()+9000;pose(mini,sheet,frame);hop(mini,18);say(fed%6?text:'Six down. <a href="#play">Now try building one ↓</a>');navigator.vibrate?.(10)}
+  if(reduce){fill(t);lay();return}
+  t.fall=.001;t.el.style.pointerEvents='none'
+ }
+ for(let i=0;i<count;i++){const el=document.createElement('button'),t={el,i};el.type='button';el.onclick=()=>eat(t,true);feed.append(el);tags.push(t)}
+ feed.addEventListener('pointerover',e=>{slow=e.pointerType==='mouse'&&!!e.target.closest('button')});feed.addEventListener('pointerleave',()=>{slow=false})
+ feed.addEventListener('focusin',e=>{slow=e.target.matches(':focus-visible')});feed.addEventListener('focusout',()=>{slow=false})
+ // Everything is measured from the hole: its middle and its radius.
+ const mid=()=>[w*.5,h*.575,w*.094]
+ function lay(){
+  const [X,Y]=mid()
+  for(const t of tags){
+   const f=t.fall,a=turn+t.i/count*TAU+f*f*5.2,far=t.far*t.far*(3-2*t.far),r=(1+far*.75)*(1-f*f*(3-2*f)*.97)
+   const x=X+cos(a)*(w*.5-min(t.wide,w*.34)*.5-2)*r,y=Y+sin(a)*h*.36*r+sin(turn*7+t.i*2)*3*(1-f),lean=f?Math.atan2(Y-y,X-x):0,in_=min(1,f*2.2)
+   // Close to the hole things get long and thin.
+   const bend=((lean+PI*2.5)%PI-PI*.5)*in_,size=(1-f*f*.9)*(1-far*.4)
+   t.el.style.transform='translate('+(x-t.wide*.5).toFixed(1)+'px,'+(y-t.high*.5).toFixed(1)+'px) rotate('+bend.toFixed(3)+'rad) scale('+(size*(1+.7*f*(1-f)*2)).toFixed(3)+','+(size*(1-.62*f)).toFixed(3)+')'
+   t.el.style.opacity=((1-far)*(1-max(0,f-.86)/.14)).toFixed(2)
+  }
+ }
+ function draw(){
+  const [X,Y,R]=mid(),puff=1+gulp*.16
+  g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h)
+  const glow=g.createRadialGradient(X,Y,R*.8,X,Y,R*4.6);glow.addColorStop(0,'rgba(255,120,50,'+(.30+.35*gulp)+')');glow.addColorStop(.4,'rgba(190,60,20,.10)');glow.addColorStop(1,'rgba(120,30,10,0)')
+  g.fillStyle=glow;g.fillRect(0,0,w,h)
+  g.save();g.translate(X,Y);g.rotate(-.13+sin(turn*1.7)*.05);g.scale(puff,puff)
+  if(hole){const l=R*9.4;g.globalAlpha=.94;g.drawImage(hole,-l*.5,-l*hole.naturalHeight/hole.naturalWidth*.5,l,l*hole.naturalHeight/hole.naturalWidth);g.globalAlpha=1}
+  else{g.fillStyle='#000';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.lineWidth=R*.12;g.strokeStyle='#ffd2a6';g.stroke()}
+  // Dust running round the disc, brighter on the side that comes towards you.
+  g.globalCompositeOperation='lighter'
+  for(const s of sparks){
+   const r=s.r*R,x=cos(s.a)*r,y=sin(s.a)*r*.19;if(y<0&&x*x+y*y<R*R*1.25)continue
+   g.globalAlpha=(.25+.6*s.b)*(.62-.38*cos(s.a))*min(1,(4.3-s.r));g.fillStyle=s.r<2.1?'#fff0dc':s.r<3?'#ffb27a':'#ff7a3c'
+   const z=.7+s.s*.9;g.fillRect(x,y,z*(1.6+1.2*Math.abs(sin(s.a))),z)
+  }
+  g.restore();g.globalCompositeOperation='lighter'
+  for(const b of bits){g.globalAlpha=max(0,b.l);g.fillStyle=b.l>.5?'#ffe6cc':'#ff7a3c';g.beginPath();g.arc(b.x,b.y,b.z,0,TAU);g.fill()}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over'
+ }
+ function step(now){
+  if(!seen||reduce){going=false;return}
+  const dt=min(.034,(now-then)/1000||0),[X,Y,R]=mid();then=now
+  pace+=((slow?.12:1)-pace)*(1-Math.exp(-dt*6));turn+=dt*.13*pace;gulp*=Math.exp(-dt*3.4)
+  for(const s of sparks){s.a+=dt*2.6/s.r**1.5*1.6;s.r-=dt*.035*(1+gulp*9);if(s.r<1.32){s.r=4.1;s.a=random()*TAU}}
+  for(const t of tags){
+   if(t.far)t.far=max(0,t.far-dt*.85)
+   if(!t.fall)continue
+   t.fall+=dt*(.75+t.fall*1.1)
+   if(t.fall>=1){
+    gulp=1;for(let i=0;i<22;i++){const a=random()*TAU,v=R*(1.5+3.5*random());bits.push({x:X+cos(a)*R,y:Y+sin(a)*R,vx:cos(a)*v,vy:sin(a)*v*.7,l:.6+random()*.4,z:.7+random()*1.5})}
+    fill(t);t.el.style.pointerEvents=''
+   }
+  }
+  for(let i=bits.length;i--;){const b=bits[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt*1.3;if(b.l<=0)bits.splice(i,1)}
+  // Nobody feeding it? It takes one by itself.
+  if(now>quietAt&&!slow&&!feed.contains(document.activeElement)){quietAt=now+6500;eat(tags[random()*count|0])}
+  lay();draw();requestAnimationFrame(step)
+ }
+ const go=()=>{if(!w)return;if(reduce){lay();draw()}else if(seen&&!going){going=true;then=performance.now();requestAnimationFrame(step)}}
+ tags.forEach(t=>{fill(t);t.far=0})
+ new ResizeObserver(()=>{w=feed.clientWidth;h=feed.clientHeight;if(!w)return;k=min(2,devicePixelRatio);sky.width=Math.round(w*k);sky.height=Math.round(h*k);for(const t of tags){t.wide=t.el.offsetWidth;t.high=t.el.offsetHeight}lay();draw();go()}).observe(feed)
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)quietAt=max(quietAt,performance.now()+3500);go()}).observe(feed)
+ if(typeof space==='object'&&space.art)space.art.then(([,im])=>{hole=im;if(w)draw()}).catch(()=>{})
 })()
 
 // ---- Stack the website ---------------------------------------------------

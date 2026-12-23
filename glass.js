@@ -11,7 +11,7 @@ function frame(i,src){
 const arrived=i=>quiet?1:ease(0,600,performance.now()-since[i])
 function fetchFrames([i,...rest]){
  if(i===undefined)return
- const s=document.createElement('script');s.src='assets/frame-'+i+'.js?v=2'
+ const s=document.createElement('script');s.src='assets/frame-'+i+'.js?v=3'
  s.onload=s.onerror=()=>{s.remove();fetchFrames(rest)};document.body.append(s)
 }
 const scene=$('#scene'),plate=document.createElement('canvas'),ctx=plate.getContext('2d')
@@ -325,11 +325,12 @@ function paint(p,t,dt,now,slide,flash){
  if(f>0){
  let im=frames[slide+1]
  if(im.naturalWidth){
- const crop=[[.5,.46],[.44,.34],[.58,.27],[.6,.22]][slide],w=(slide===0?Math.max(W,H*1.49):Math.max(W,H*1.02))*(1+.03*Math.sin(t*.5)+.15*flash),h=w*im.height/im.width
+ const crop=[.5,slide?.34:.46],w=(slide===0?Math.max(W,H*1.49):Math.max(W*.72,H*1.02))*(1+.03*Math.sin(t*.5)+.15*flash),h=w*im.height/im.width
  uni.lit.value*=(1-f*arrived(slide+1))*(1-.5*f)
- ctx.save();ctx.globalAlpha=f*arrived(slide+1)
+ // The other three are cut out, so the dark has to reach the edges by itself.
+ ctx.save();ctx.globalAlpha=f*arrived(slide+1);if(slide){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H)}
  ctx.drawImage(im,W*.5-w*crop[0]+(quiet?0:px-.5)*5,H*.39-h*crop[1],w,h)
- let g=ctx.createRadialGradient(W*.5,H*.38,0,W*.5,H*.38,Math.min(W*.55,H*.75))
+ let g=ctx.createRadialGradient(W*.5,H*.38,0,W*.5,H*.38,Math.min(W*.55,H*.75)*(slide===3?1.55:1))
  g.addColorStop(0,'#01061122');g.addColorStop(.5,'#01061377');g.addColorStop(1,'#01050cfb');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)
  ctx.restore()
  }}

@@ -39,7 +39,7 @@ section#about{padding-top:calc(clamp(128px,12vw,196px) + 92px)}
  #home .intro p{max-width:21.5em}
  section#about{padding-top:110px}
  #mini{width:132px;right:3%}.says{right:calc(3% + 112px);bottom:calc(100% + 40px)}
- #about .portrait{margin-bottom:64px}
+ #feed{margin-bottom:134px}#feed p{font-size:21px}
  .chips button{padding:0 15px}
  #play{display:block;padding:96px 6% 60px}
  #play h2{font-size:min(10.4vw,6svh)}
@@ -72,3 +72,13 @@ body section#about article{box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 1px 0 #f
 #book label span{padding:0 6px;white-space:nowrap}
 .says strong{font-size:1.06em}
 @media(max-width:740px){#book form{padding:22px 18px 14px}#book h2{font-size:30px;line-height:44px;margin-bottom:12px}#book fieldset{margin-bottom:16px}#book legend{font-size:16px;margin-bottom:8px}#book .chips{gap:7px}#book label span{font-size:15px}#book .send{margin-top:18px}}
+
+/* The black hole beside the About card eats what ruins websites. */
+#feed{position:relative;aspect-ratio:1/1.08;min-width:0}
+@media(min-width:741px){#feed{align-self:start;margin-top:-110px}}
+#feed canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#feed p{position:relative;z-index:2;margin:0;max-width:17em;font-size:clamp(20px,1.7vw,32px);line-height:1.2;letter-spacing:-.02em;color:var(--ink)}
+#feed p strong{color:#ff9a66}
+#feed button{position:absolute;left:0;top:0;z-index:1;min-height:44px;padding:0 15px;border-radius:30px;white-space:nowrap;font-size:clamp(14px,1.05vw,19px);color:#fff1e6;background:#1c1015d9;box-shadow:inset 0 0 0 1px #ffd9c045,inset 0 1px 0 #fff1e640,0 10px 24px -12px #000;will-change:transform;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#feed button:hover{background:#4a1c0ee6;box-shadow:inset 0 0 0 1px #ff9a66}
+#feed button:focus-visible{outline:3px solid #ff7a3c;outline-offset:3px}
