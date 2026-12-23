@@ -4,6 +4,9 @@
 const door=(()=>{
  const inside=self.name==='inside'&&parent!==self,real=requestAnimationFrame.bind(self),root=document.documentElement
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,api={inside,real,sky:null}
+ // Phones and tablets get the same picture for a fraction of the work.
+ api.light=matchMedia('(hover:none) and (pointer:coarse)').matches||innerWidth<=740
+ root.classList.toggle('light',api.light)
  // A page nobody sees stops drawing, and continues where it was.
  let held=null
  self.requestAnimationFrame=f=>held?held.push(f):real(f)
@@ -43,7 +46,7 @@ const door=(()=>{
   return api
  }
  let refused=false,greeted=false,logo=false
- const work=()=>!refused&&document.querySelector('#hook')&&!((navigator.deviceMemory||8)<3||navigator.connection?.saveData)
+ const work=()=>!refused&&!api.light&&document.querySelector('#hook')&&!((navigator.deviceMemory||8)<3||navigator.connection?.saveData)
  let frame=null,ready=false,open=false,wanted=false,pushed=false,veil=null,late=0
  const tell=m=>frame?.contentWindow?.postMessage({door:m},'*')
  const load=()=>{
@@ -117,6 +120,14 @@ const door=(()=>{
  })
  addEventListener('click',e=>{const to=target(e);if(/^about\.html/.test(to)&&work()){e.preventDefault();logo=/#logo/.test(to);api.enter()}})
  document.addEventListener('DOMContentLoaded',()=>{
+  if(api.light){
+   // Fetched while the visitor reads, opened only when asked for.
+   const near=document.querySelector('#hook')
+   if(near)new IntersectionObserver(([e],watch)=>{if(!e.isIntersecting||navigator.connection?.saveData)return;watch.disconnect()
+    for(const [as,href] of [['document','about.html'],['style','about.css?v=loop2'],['script','aura.js?v=8'],['script','glass.js?v=12'],['script','blaze.js?v=fire7'],['script','about.js?v=13'],['script','assets/ember.js?v=4']]){const l=document.createElement('link');l.rel='prefetch';l.as=as;l.href=href;document.head.append(l)}
+   },{rootMargin:'60% 0px'}).observe(near)
+   return
+  }
   if(!work())return
   if(history.state?.about)try{history.replaceState(null,'')}catch{}
   // Wake it only in a quiet moment, shortly before it is needed.

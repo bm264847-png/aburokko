@@ -119,3 +119,12 @@ nav a>span{display:block}
 @media(prefers-reduced-motion:reduce){.uAct .more i{animation:none}.uInfo small:after{content:'. Swipe or drag sideways to spin.'}}
 @media(min-width:741px){#theory .ask{margin:0 0 0 calc((100% - 6vw)*.4 + 6vw)}}
 @media(max-width:350px){.uInfo{gap:10px}.uInfo strong{font-size:20px;white-space:nowrap}.uInfo small{font-size:12.5px;white-space:nowrap}.uAct .more{padding:0 13px 0 12px;font-size:14px}}
+
+/* Rest what nobody sees */
+.unseen *,.unseen *:before,.unseen *:after{animation-play-state:paused!important}
+/* Phones: the glass keeps its look without re-blurring a moving picture on every frame */
+.light dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+.light :is(section#about article,#reach form div,.reachout a){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--pane),#120c12e0}
+.light :is(article>.aether,#reach form .aether){mix-blend-mode:normal;opacity:.32}
+/* The open menu lies above everything on the page. Only the logo and its own button stay on top of it. */
+nav{z-index:30}header{z-index:31}

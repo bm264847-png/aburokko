@@ -74,7 +74,7 @@
  const glow={blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,transparent:true,depthWrite:false}
  const add=(geo,m,order=0)=>{const o=new T.Mesh(geo,m);o.frustumCulled=false;o.renderOrder=order;scene.add(o);return o}
  // The sky behind the dome is the window behind the whole page (space.js). It turns with the dome.
- settled.then(()=>setTimeout(()=>{gl.compileAsync(scene,eye).catch(()=>{})},10500))
+ settled.then(()=>setTimeout(()=>{gl.compileAsync(scene,eye).then(()=>{if(!alive&&W)draw(0)}).catch(()=>{})},door.light?5200:10500))
  // Light spilling from each screen, in the colours of that project's own picture.
  const hues=[[1,.42,.16],[.95,.5,.2],[1,.34,.26]].map(c=>new T.Color(...c)),plain=new T.Color(1,.46,.2)
  const hueOf=id=>hues[projects[id].reelSlot]||plain
@@ -245,7 +245,7 @@
  function turnTo(slot){target=Math.round(pos+wrap(slot-pos));wake()}
  function go(n){target=Math.round(target)+n;wake()}
  // Quality steps down only when this device cannot keep its own display rate.
- const steps=[1.5,1.25,1,.8],weak=navigator.connection?.saveData||navigator.deviceMemory<=2
+ const steps=door.light?[1.3,1.05,.85,.65]:[1.5,1.25,1,.8],weak=navigator.connection?.saveData||navigator.deviceMemory<=2
  let level=weak?2:0,beats=[],settle=30,before=0,fixed=false
  function grade(){
   const keep=[1,.85,.65,.5][level]
@@ -254,9 +254,9 @@
   host.dataset.quality=level
  }
  function pace(ms){
-  if(settle-->0||ms>120)return
-  beats.push(ms);if(beats.length<50)return
-  const mean=beats.reduce((a,b)=>a+b)/50,display=beats.sort((a,b)=>a-b)[5]
+  if(settle-->0||ms>(door.light?500:120))return
+  const enough=door.light&&ms>40?14:50;beats.push(ms);if(beats.length<enough)return
+  const mean=beats.reduce((a,b)=>a+b)/beats.length,display=beats.sort((a,b)=>a-b)[5]
   beats=[]
   // If a step brought no gain, the scene was not the cause: take it back and stop.
   if(before&&mean>before*.93){level--;fixed=true;before=0;grade();size();return}
@@ -444,7 +444,7 @@
   alive=true;beats=[];settle=Math.max(settle,8);last=performance.now()-16;requestAnimationFrame(loop)
  }
  grade()
- new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()},{rootMargin:'10%'}).observe(host)
+ new IntersectionObserver(([e])=>{visible=e.intersectionRatio>.01;wake()},{threshold:[0,.012]}).observe(host)
  new ResizeObserver(()=>{size();wake()}).observe(host)
  document.addEventListener('visibilitychange',wake);dialog.addEventListener('close',wake)
  calmly.addEventListener('change',wake)

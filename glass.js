@@ -122,7 +122,18 @@ const living=gpu&&(()=>{
   uni.lit.value=1
  }
 })()
-function fit(){tex.dispose();W=innerWidth;H=$('.pin').offsetHeight;scale=Math.min(1.5,devicePixelRatio,1780/W)
+// Phones start a little softer, and step down further only when they fall behind.
+const sharp=door.light?[1.25,1,.8,.62]:[1.5];let softer=0,behind=0,quickest=1
+function keepUp(dt){
+ if(!door.light||quiet||dt<=0||dt>=.08&&behind<.01&&quickest<.03)return
+ quickest=Math.min(quickest+.00004,dt)
+ behind+=((dt>.040||dt>.022&&quickest<.0175?1:0)-behind)*(1-Math.exp(-dt*1.8))
+ if(behind>.62&&softer<sharp.length-1){softer++;behind=0;fit(true)}
+}
+function fit(again){
+ // The address bar of a phone comes and goes. That is not a new size.
+ if(again!==true&&W===innerWidth&&H===$('.pin').offsetHeight)return
+ tex.dispose();W=innerWidth;H=$('.pin').offsetHeight;scale=Math.min(sharp[softer],devicePixelRatio,1780/W)
  plate.width=W*scale;plate.height=H*scale;ctx.setTransform(scale,0,0,scale,0,0)
  if(gpu)gpu.setSize(plate.width,plate.height,false)
  uni.size.value=W/H
@@ -143,7 +154,7 @@ function cosmos(p,t,dt,now,busy,keep){
  if(!quiet)circle=(circle+grown*dt/TURN)%1
  const y=perch(p,t);p=clamp((p-.445)*2.27)
  // On a fast screen the land below is repainted every other frame, the orbits every frame.
- even=!even;held=living&&!busy&&bloom===1&&dt<.0125&&!even
+ even=!even;held=living&&!busy&&bloom===1&&(door.light||dt<.0125)&&!even
  if(held)return living(W*.5,y,span()*(1+.05*ease(.025,.7,p)),t,dt,light,now)
  let zoom=1-ease(.025,.7,p),s=Math.min(W,H),x=W*.5,im=frames[0]
  ctx.globalAlpha=bloom;ctx.fillStyle='#08090d';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1
@@ -180,6 +191,7 @@ function cosmos(p,t,dt,now,busy,keep){
  ctx.globalAlpha=1
 }
 function paint(p,t,dt,now,slide,flash){
+ keepUp(dt)
  const f=ease(.75,.835,p),keep=grow(p,dt),veil=blaze?Math.max(ease(.428,.482,p),keep):1
  if(veil<1)blaze.render(p,t,dt)
  uni.veil.value=veil;uni.lit.value=0;if(f>=1||!veil)held=false

@@ -60,7 +60,7 @@ skills.forEach(([name,...list],i)=>{
 const cards=[...document.querySelectorAll('.playing')],comet=document.querySelectorAll('#skills .pin>svg path')
 cards.forEach(card=>card.onclick=()=>{card.setAttribute('aria-pressed',card.getAttribute('aria-pressed')!=='true')})
 const bits=$('#bits'),c=bits.getContext('2d')
-let swarm=Array.from({length:innerWidth>740?2400:1500},()=>({u:Math.random(),v:Math.random(),x:0,y:0,dx:0,dy:0}))
+let swarm=Array.from({length:innerWidth>740?2400:800},()=>({u:Math.random(),v:Math.random(),x:0,y:0,dx:0,dy:0}))
 // Embers settle at the bottom like sand, and jump away from the pointer.
 function scatter(t){
  if(bits.width!==W||bits.height!==H){bits.width=W;bits.height=H}

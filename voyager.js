@@ -37,7 +37,7 @@ const voyager=(()=>{
 
  // His own small stage, so he can walk out of the picture and stand on the page.
  function open(){
-  const r=new T.WebGLRenderer({canvas:el,alpha:true,antialias:true,powerPreference:'high-performance'});r.outputColorSpace=T.LinearSRGBColorSpace;r.setClearColor(0,0);r.debug.checkShaderErrors=false
+  const r=new T.WebGLRenderer({canvas:el,alpha:true,antialias:!door.light,powerPreference:'high-performance'});r.outputColorSpace=T.LinearSRGBColorSpace;r.setClearColor(0,0);r.debug.checkShaderErrors=false
   const u=actor.fields(),man=actor.body(u),scene=new T.Scene;u.bare.value=1;scene.add(...man.pair)
   Object.assign(u,{age:{value:-1},dot:{value:4}})
   // The floor answers: a low ring of ember dust.
@@ -62,7 +62,7 @@ const voyager=(()=>{
   let W=0,H=0
   return {r,u,man,scene,ring,dust,fit(){
    if(W===w&&H===deep)return
-   W=w;H=deep;r.setPixelRatio(Math.min(mobile?2:1.5,devicePixelRatio,2100/w));r.setSize(W,H)
+   W=w;H=deep;r.setPixelRatio(Math.min(door.light?1.5:mobile?2:1.5,devicePixelRatio,2100/w));r.setSize(W,H)
   }}
  }
  function warm(){
@@ -83,7 +83,7 @@ const voyager=(()=>{
   const f=PTS[id?7:0],k=size/1024;paper.hidden=false;paper.style.width='580px';paper.style.height='1024px';paper.style.opacity=alpha
   paper.style.transform='translate('+x+'px,'+y+'px) rotate('+turn+'rad) scale('+k+') translate('+-f[0]+'px,'+-f[1]+'px)'
  }
- function hide(){el.hidden=true;if(paper)paper.hidden=true}
+ function hide(){if(!el.hidden)el.hidden=true;if(paper&&!paper.hidden)paper.hidden=true}
  function frame(p,d,t,reduced,arriving){
   const dt=Math.min(renderer?.06:.4,Math.max(0,t-clock));clock=t
   if(d<=-h){hide();last=-1;lt=0;return}
@@ -134,7 +134,7 @@ const voyager=(()=>{
   }
   if(paper)paper.hidden=true
   // Standing still he only breathes. Half the frames are plenty.
-  if(lt===DONE&&!fresh&&(odd^=1)&&!el.hidden)return
+  if(lt===DONE&&!fresh&&!el.hidden&&(odd=(odd+1)%(door.light?4:2)))return
   show.fit()
   if(planted!==onFloor){
    planted=onFloor;if(planted){contact.append(el);el.style.position='absolute';el.style.zIndex=1}else{document.body.append(el);el.style.position='';el.style.zIndex=''}
@@ -147,6 +147,6 @@ const voyager=(()=>{
   show.man.wear(who,q);show.r.render(show.scene,cam)
   el.style.opacity=seen;el.hidden=false
  }
- addEventListener('resize',()=>dock=null);document.fonts.ready.then(()=>dock=null)
+ let wide=innerWidth;addEventListener('resize',()=>{if(!door.light||wide!==innerWidth){wide=innerWidth;dock=null}});document.fonts.ready.then(()=>dock=null)
  return {frame,warm,get time(){return lt},set time(v){lt=v},look(){if(last>.84&&lt>=DONE){following=false;gaze(pointer.x*42,-pointer.y*46)}}}
 })()

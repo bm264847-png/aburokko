@@ -96,7 +96,7 @@ void main(){
  function tick(ms){
   if(lost)return
   requestAnimationFrame(tick)
-  if(ms-last<31)return
+  if(ms-last<(door.light?90:31))return
   last=ms
   for(const p of panels)if(shown(p)&&(p.stale||!calm.matches))draw(p,calm.matches?9:9+ms*.00032)
  }

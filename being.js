@@ -180,7 +180,7 @@ void main(){
  function fall(){document.documentElement.classList.remove('cosmic');view.remove();still();ask.onclick=()=>depart()}
  view.addEventListener('webglcontextlost',()=>{lost=true;fall()})
 
- let lock=null,box=null,emblem=null,crush=-1,held=0,blast=0,after=null,dawn=0,travel=1,sky=0,W=1,H=1,wide=false,quality=innerWidth<=740?2:1.5,laggy=0,stale=true,clock=0,look=[0,0],charge=0,open=0,leaving=false,called=0,words='',missed=0
+ let lock=null,box=null,emblem=null,crush=-1,held=0,blast=0,after=null,dawn=0,travel=1,sky=0,W=1,H=1,wide=false,quality=door.light?1.3:1.5,laggy=0,waited=0,best=1,stamp=0,fine=0,chances=2,turnBack=0,stale=true,clock=0,look=[0,0],charge=0,open=0,leaving=false,called=0,words='',missed=0
  const ptr={x:0,y:0,on:false,down:false,t:-9},ring=new Float32Array(12);let turn=0,touch=[.5,.9,0],tap=-9
  const arms=[1,-1].map(f=>({f,x:0,y:0,vx:0,vy:0,z:0,lean:0,met:false})),lerp=(a,b,k)=>a+(b-a)*k,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x)
  // Where the painting sits, in page pixels: left, top, width.
@@ -191,7 +191,7 @@ void main(){
  function size(){
   W=home.clientWidth;H=home.clientHeight;wide=W>740&&W>H*.95;const k=Math.min(devicePixelRatio||1,quality);view.width=Math.round(W*k);view.height=Math.round(H*k)
   if(back){gl.deleteTexture(back.t);gl.deleteFramebuffer(back.f)}
-  const j=Math.min(.75,Math.sqrt((wide?300000:130000)/(W*H))),w=Math.round(W*j),h=Math.round(H*j);back={w,h,t:tex(raw(w,h,null)),f:gl.createFramebuffer()}
+  const j=Math.min(.75,Math.sqrt((door.light?90000:wide?300000:130000)/(W*H))),w=Math.round(W*j),h=Math.round(H*j);back={w,h,t:tex(raw(w,h,null)),f:gl.createFramebuffer()}
   gl.bindFramebuffer(gl.FRAMEBUFFER,back.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,back.t,0);stale=true
  }
  new ResizeObserver(size).observe(home);size()
@@ -216,6 +216,10 @@ void main(){
  ask.onclick=()=>{if(calm.matches||!progs||!pics)return depart();if(!leaving&&!called)called=clock}
  function frame(dt,gone){
   if(lost||!ready()||calm.matches&&!pics)return
+  // While nobody touches the glass a phone draws every other picture. He only breathes.
+  const lazy=door.light&&!calm.matches&&clock>3.4&&!ptr.down&&!called&&!leaving&&charge<=0&&clock-tap>1.6&&(!lock||blast>=3.2)
+  waited+=dt;if(lazy&&waited<.030)return
+  dt=waited;waited=0;const now=performance.now(),real=(now-stamp)/1000;stamp=now
   if(calm.matches){if(!stale)return;stale=false;clock=6}
   else{
    // The logo screen is the same place, seen from further away: the hole burns in the logo's pupil.
@@ -233,7 +237,13 @@ void main(){
     travel=blast?1-Math.pow(1-clamp(blast/1.35),3):0
    }else if(!lock)travel=1
    // Give up a little sharpness before giving up smoothness.
-   if(clock>1&&!leaving&&dt<.059){laggy=lerp(laggy,dt>.021?1:0,.03);if(laggy>.7&&quality>.8){quality*=.84;laggy=0;size()}}
+   best=Math.min(best+.00004,real)
+   if(door.light){
+    // Slow phones count too, but a screen that simply runs at half pace does not.
+    if(progs&&pics&&!leaving&&real<.9){const late=real>(lazy?.046:.040)||!lazy&&real>.022&&best<.0175;laggy=lerp(laggy,late?1:0,1-Math.exp(-Math.min(real,.2)*1.8));if(laggy>.62&&quality>.62){quality=Math.max(.62,quality*(real>.07?.62:.8));laggy=0;fine=0;size()}
+     // Stuttering while the page was still loading is forgiven, twice at most.
+     fine=laggy<.06&&!lock?fine+real:0;if(fine>3&&quality<1.3&&chances){chances--;fine=0;quality=Math.min(1.3,quality*1.35);size()}}
+   }else if(clock>1&&!leaving&&dt<.059){laggy=lerp(laggy,dt>.021?1:0,.03);if(laggy>.7&&quality>.8){quality*=.84;laggy=0;size()}}
    dt=Math.min(dt,.034);if(pics&&(!lock||blast>.42))clock+=dt;else sky+=dt
   }
   const [X,Y,U]=seat(),iu=(x,y)=>[(x-X)/U,(y-Y)/U],wake=calm.matches?1:ease(clamp((clock-.05)/2.6))
@@ -263,7 +273,7 @@ void main(){
   if(leaving){open=Math.min(1,open+Math.max(dt,.004)/1.5);if(open===1){depart();return reset()}}
   const go=travel,swell=crush>0?1+.9*ease(clamp(crush/.6)):1,pinch=crush>0?1-ease(clamp((crush-.66)/.34)):1,mix=(a,b)=>lerp(a,b,go),hx=X+U*.497-look[0]*U*.02,hy=Y+U*.455,small=lock?lock[2]*.088*ease(clamp((dawn-.45)/1.1))+.01:1,hR=lock?blast?Math.max(1,U*.262*go):Math.max(.6,small*swell*pinch):U*.262,near=lock?1-ease(clamp((hR-26)/26)):0,hp=lock?[mix(lock[0],hx),mix(lock[1],hy)]:[hx,hy],lit=lock?Math.max(ease(clamp((dawn-.45)/.8))*(1-go),go):1
   const c=(clock+1.6)%5.9,blink=clock>3.2&&c<.26&&!leaving?Math.sin(c/.26*Math.PI):0,q=view.width/W,o=back.w/W,far=Math.hypot(W,H)/U*1.15
-  pass(0,back,{gas,hole:[hp[0]*o,hp[1]*o,hR*o,0],tilt:.30+look[0]*.05*go,wake:lock?lit*(1-near)*lerp(1,.45+.55*S(clamp((wake-.2)/.6)),go):S(clamp((wake-.35)/.6))})
+  if(!lazy||(turnBack^=1))pass(0,back,{gas,hole:[hp[0]*o,hp[1]*o,hR*o,0],tilt:.30+look[0]*.05*go,wake:lock?lit*(1-near)*lerp(1,.45+.55*S(clamp((wake-.2)/.6)),go):S(clamp((wake-.35)/.6))})
   pass(1,null,{pic:pics?pics[0]:none,hand:pics?pics[1]:none,iris:[hp[0]*q,hp[1]*q,hR*q,near*lit],here:lock?S(clamp((blast-.30)/.5)):1,logo:emblem||none,mark:lock?[lock[0]*q,lock[1]*q,lock[2]*.5*q,blast?0:Math.max(0,crush)]:[0,0,1,0],blast:lock?Math.min(3,blast):0,sill:.86,back:back.t,seat:[X*q,Y*q,U*q],touch,look,palm:new Float32Array(arms.flatMap(a=>[a.x*q,a.y*q,clamp(a.z),a.f])),ring,lean:arms.map(a=>-a.lean),wake,blink,narrow:(wide?0:1),charge:leaving?1+open*1.6:charge,open,rad:open*open*open*far})
  }
  const S=ease

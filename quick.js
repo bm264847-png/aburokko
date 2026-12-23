@@ -1,5 +1,10 @@
+// Small endless animations rest while nobody can see them.
+;(()=>{
+ const watch=new IntersectionObserver(list=>list.forEach(e=>e.target.classList.toggle('unseen',e.intersectionRatio<.002)),{threshold:[0,.003]})
+ document.querySelectorAll('main>section,main>footer,#universe').forEach(el=>watch.observe(el))
+})()
 // On a phone the talk button arrives once the opening is behind you.
-(()=>{
+;(()=>{
  const first=document.querySelector('#home,#start'),look=()=>document.body.classList.toggle('far',scrollY>first.offsetHeight-innerHeight*.6)
  addEventListener('scroll',look,{passive:true});addEventListener('resize',look);look()
 })()

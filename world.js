@@ -1,7 +1,7 @@
 const T=THREE,$=s=>document.querySelector(s),home=$('#home'),stage=$('.stage'),journey=$('#journey')
 let renderer,canvas=document.createElement('canvas'),fallback
 try{
- renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+ renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!door.light})
  renderer.debug.checkShaderErrors=false
  stage.append(canvas)
 }catch{
@@ -13,6 +13,8 @@ try{
 // Pictures for later sections wait until the opening is on screen.
 const settled=new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}))
 const later=src=>settled.then(()=>new Promise((done,fail)=>{const s=document.createElement('script');s.src=src;s.onload=done;s.onerror=fail;document.body.append(s)}))
+// The pictures of the journey follow once the visitor starts to move, so they never hold up the opening on a phone.
+const curious=door.light?settled.then(()=>new Promise(r=>{for(const e of ['scroll','pointerdown'])addEventListener(e,r,{once:true,passive:true});setTimeout(r,9000)})):Promise.resolve()
 const dressed=later('assets/wardrobe.js?v=2').then(()=>wardrobe)
 const V=T.Vector3, PI=Math.PI,{sin,cos,pow}=Math
 let seed=1929796734,rand=()=> (seed=seed*16807%2147483647)/2147483647

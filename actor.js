@@ -127,7 +127,7 @@ const actor=(()=>{
  // ---- Drawing ----
  const skin=new T.Texture,shapes=[];let sheet,small
  skin.generateMipmaps=true;skin.minFilter=T.LinearMipmapLinearFilter;skin.anisotropy=4
- const posed=dressed.catch(()=>{}).then(()=>{if(!renderer)throw 0;return later('assets/moves.js?v=1')}).then(async()=>{
+ const posed=dressed.catch(()=>{}).then(()=>curious).then(()=>{if(!renderer)throw 0;return later('assets/moves.js?v=1')}).then(async()=>{
   sheet=new Image;sheet.src=moves.src;await sheet.decode();skin.image=sheet;skin.needsUpdate=true;api.sheet=sheet
   small=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
   // One figure at a time, so nothing on the page stalls.

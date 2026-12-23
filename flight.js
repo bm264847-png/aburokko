@@ -2,7 +2,7 @@
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b)
 const earth=new T.Texture,shelfArt=new T.Texture
 function dress(tex,src,then){const im=new Image;im.src=src;return im.decode().then(()=>{tex.image=im;tex.needsUpdate=true;then?.()})}
-dressed.catch(()=>{}).then(()=>later('assets/maps.js?v=2')).then(()=>dress(earth,maps[0],()=>{
+dressed.catch(()=>{}).then(()=>curious).then(()=>later('assets/maps.js?v=2')).then(()=>dress(earth,maps[0],()=>{
  if(renderer&&ready&&scrollY<journey.offsetTop-h)drawFlight(0,0)
 })).then(()=>later('assets/shelf.js?v=1')).then(()=>dress(shelfArt,shelf)).catch(()=>{})
 const sky=new T.Scene
@@ -331,7 +331,7 @@ const crash=(()=>{
 })()
 
 if(renderer)renderer.autoClear=false
-let picture,grade=1,slow=0,stamp=0,before=0
+let picture,grade=door.light?2:1,slow=0,stamp=0,before=0
 const grades=[.80,.64,.50,.38]
 function canvasFor(){
  const k=renderer.getPixelRatio()*grades[grade],W=Math.max(2,Math.round(w*k)),H=Math.max(2,Math.round(h*k))
@@ -342,7 +342,7 @@ function canvasFor(){
 // If the device cannot keep up, soften the picture before dropping frames.
 function pace(p){
  const now=performance.now(),dt=now-stamp;stamp=now
- if(dt<5||dt>90||p<.33)return
+ if(dt<5||dt>(door.light?400:90)||p<.33)return
  slow+=((dt>(grade>1?30:21)?1:0)-slow)*.03
  if(slow>.7&&grade<grades.length-1){grade++;slow=0}
 }

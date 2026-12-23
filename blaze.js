@@ -86,14 +86,14 @@ if(gpu)(()=>{
 
  // ---- The loose dots ----------------------------------------------------
  // Every one has a place on his body and a place in his mark.
- const count=lite?5200:9800,mute=6,rnd=Math.random
+ const count=lite?4200:9800,mute=6,rnd=Math.random
  const seed=[],form=[],lane=[],home=new Float32Array(count*3)
- const joined=count-Math.ceil(count/mute)
+ const dust=Math.ceil(count/mute),joined=count-dust
  // The same places as the living mark in glass.js, so nothing jumps when it takes over.
  const places=mark.dots.map(d=>[d[0],d[1]])
  for(let i=places.length-1;i>0;i--){const j=rnd()*(i+1)|0;[places[i],places[j]]=[places[j],places[i]]}
  for(let i=0,j=0;i<count;i++){
-  const free=i%mute===0,spare=!free&&j>=places.length,spot=free?[0,0]:places[j++%places.length]||[0,0]
+  const free=i<dust,spare=!free&&j>=places.length,spot=free?[0,0]:places[j++%places.length]||[0,0]
   form.push(spot[0],spot[1],rnd(),spare?0:1)
   seed.push(rnd(),rnd(),rnd(),rnd());lane.push(free?0:1,rnd())
   home.set([.53+(rnd()-.5)*.3,.2+.6*rnd(),.4],i*3)
@@ -207,6 +207,8 @@ if(gpu)(()=>{
    shared.crest.value.set(cx+(tx-cx)*lift,from+(ty-from)*lift)
    ember.span.value=span()
    fire.aura.value=ease(.33,.39,p)*(1-ease(.44,.485,p))
+   // Until the first dot lifts off his body there is only dust to draw.
+   g.instanceCount=p<.283?dust:count
    ember.p.value=p;ember.dpr.value=scale
    const speed=dt>0?(p-before)/dt:0;before=p
    ember.pace.value=quiet?0:Math.max(-.006,Math.min(.006,speed*.034))

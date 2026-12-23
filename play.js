@@ -129,7 +129,7 @@ const hop=(el,high=16)=>{
  }
  const go=()=>{if(!w)return;if(reduce){lay();draw()}else if(seen&&!going){going=true;then=performance.now();requestAnimationFrame(step)}}
  tags.forEach(t=>{fill(t);t.far=0})
- new ResizeObserver(()=>{w=feed.clientWidth;h=feed.clientHeight;if(!w)return;k=min(2,devicePixelRatio);sky.width=Math.round(w*k);sky.height=Math.round(h*k);for(const t of tags){t.wide=t.el.offsetWidth;t.high=t.el.offsetHeight}lay();draw();go()}).observe(feed)
+ new ResizeObserver(()=>{w=feed.clientWidth;h=feed.clientHeight;if(!w)return;k=min(door.light?1.5:2,devicePixelRatio);sky.width=Math.round(w*k);sky.height=Math.round(h*k);for(const t of tags){t.wide=t.el.offsetWidth;t.high=t.el.offsetHeight}lay();draw();go()}).observe(feed)
  new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)quietAt=max(quietAt,performance.now()+3500);go()}).observe(feed)
  if(typeof space==='object'&&space.art)space.art.then(([,im])=>{hole=im;if(w)draw()}).catch(()=>{})
 })()

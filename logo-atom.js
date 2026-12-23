@@ -158,7 +158,7 @@ function show(canvas,gl,{start=.07}={}){
  // Light adds to what is behind it instead of covering it.
  const paint=world.children[0].material;paint.blendSrcAlpha=T.ZeroFactor;paint.blendDstAlpha=T.OneFactor
  const calm=matchMedia('(prefers-reduced-motion: reduce)')
- new ResizeObserver(()=>{side=canvas.clientWidth;k=Math.min(1.5,devicePixelRatio);canvas.width=canvas.height=Math.round(side*k)||1;shown=0}).observe(canvas)
+ new ResizeObserver(()=>{side=canvas.clientWidth;k=Math.min(typeof door==='object'&&door.light?1.25:1.5,devicePixelRatio);canvas.width=canvas.height=Math.round(side*k)||1;shown=0}).observe(canvas)
  new IntersectionObserver(([e])=>{on=e.isIntersecting;last=0}).observe(canvas)
  let aim=0;canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=canvas.getBoundingClientRect();poke[0]=e.clientX-r.left;poke[1]=e.clientY-r.top;aim=1});canvas.addEventListener('pointerleave',()=>{aim=0})
  return ms=>{

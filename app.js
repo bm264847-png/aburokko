@@ -27,12 +27,15 @@ const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecti
 const media=document.querySelectorAll('.media,.portrait')
 media.forEach(el=>io.observe(el))
 function resize(){
+ // On a phone the address bar slides away while scrolling. That is not a new size.
+ if(w===innerWidth&&h===stage.offsetHeight)return false
  w=innerWidth;h=stage.offsetHeight;aspect=w/h;mobile=w<=740
- if(!renderer)return
- renderer.setPixelRatio(Math.min(1.5,devicePixelRatio,1700/w));renderer.setSize(w,h,false)
+ if(!renderer)return true
+ renderer.setPixelRatio(Math.min(door.light?1.2:1.5,devicePixelRatio,1700/w));renderer.setSize(w,h,false)
  cam.aspect=aspect;cam.updateProjectionMatrix()
+ return true
 }
-resize();addEventListener('resize',()=>{resize();if(renderer&&ready)cutGlass()})
+resize();addEventListener('resize',()=>{if(resize()&&renderer&&ready)cutGlass()})
 addEventListener('pointermove',e=>{
  pointer.set(e.clientX/w*2-1,1-e.clientY/h*2)
  voyager.look()
@@ -67,7 +70,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link=>link.onclick=e=>{
  $(link.hash).scrollIntoView({behavior:reduce?'instant':'smooth'})
 })
 // The living logo borrows the journey's graphics surface, just before the journey draws its own picture.
-let atom=null
+let atom=null,drawn=0,seenAt=-1
 if(renderer)new IntersectionObserver(([e],watch)=>{if(e.isIntersecting){watch.disconnect();atom=logoAtom.show($('#atom'),renderer)}},{rootMargin:'60% 0px'}).observe($('#hook'))
 else $('#hook .atom').innerHTML=$('.brand').innerHTML
 // The games wait behind their buttons and open over the page.
@@ -98,13 +101,14 @@ function frame(ms){
  if(renderer&&canvas.parentNode!==stage)stage.append(canvas)
  const target=beat(run)
  progress+= (target-progress)*(reduce?1:1-Math.exp(-dt*12))
- drawFlight(progress,t)
+ // Before anyone asks for the journey its little screen only smoulders. That needs few pictures.
+ if(!door.light||playing||run>0||landing!==null||Math.abs(target-progress)>.0004||scrollY!==seenAt||ms-drawn>90){drawn=ms;seenAt=scrollY;drawFlight(progress,t)}
  const controls=$('.hud'),fade=smooth(.05,.26,d/h)
  stage.classList.toggle('playing',run>0&&fade<1)
  controls.style.opacity=1-fade
  }else {if(run&&landing===null&&!(playing&&steady)){stop();run=0}progress=beat(run);$('#within').style.visibility='hidden';stage.classList.remove('playing')}
  voyager.frame(progress,d,t,reduce,landing!==null)
- if(!reduce)for(let el of media){let r=el.getBoundingClientRect();if(r.bottom>0&&r.top<h)el.style.translate='0 '+((r.top+r.height/2-h/2)/h*2.5)+'%'}
+ if(!reduce&&!door.light)for(let el of media){let r=el.getBoundingClientRect();if(r.bottom>0&&r.top<h)el.style.translate='0 '+((r.top+r.height/2-h/2)/h*2.5)+'%'}
 }
 requestAnimationFrame(frame)
 // Prepare the journey quietly once the opening has settled, one piece at a time, so nothing ever freezes.
@@ -121,5 +125,7 @@ function prepare(){
   if(scrollY<journey.offsetTop-h)drawFlight(0,0)
  })()
 }
-if(scrollY>h*.5||location.hash)prepare();else{addEventListener('scroll',prepare,{once:true,passive:true});settled.then(()=>setTimeout(prepare,reduce?600:7500))}
+// On a phone it waits until the visitor comes near it, or puts a finger on the glass.
+if(door.light)new IntersectionObserver(([e],watch)=>{if(e.isIntersecting){watch.disconnect();setTimeout(prepare,250)}},{rootMargin:'40% 0px'}).observe(journey)
+else if(scrollY>h*.5||location.hash)prepare();else{addEventListener('scroll',prepare,{once:true,passive:true});settled.then(()=>setTimeout(prepare,reduce?600:7500))}
 $('#home h1').onclick=()=>{if(reduce)return;const name=$('.name');name.replaceWith(name.cloneNode(true))}

@@ -58,7 +58,7 @@ void main(){
  const aim=[0,0],soft=[0,0]
  const fit=new ResizeObserver(()=>{
   W=view.clientWidth;H=view.clientHeight;if(!W||!H)return
-  k=Math.min(devicePixelRatio,1.5,Math.sqrt(1.5e6/(W*H)));view.width=Math.round(W*k);view.height=Math.round(H*k)
+  k=Math.min(devicePixelRatio,1.5,Math.sqrt((door.light?3.4e5:1.5e6)/(W*H)));view.width=Math.round(W*k);view.height=Math.round(H*k)
   gl.viewport(0,0,view.width,view.height);stale=true
  });fit.observe(view)
  view.addEventListener('webglcontextlost',()=>{lost=true;view.remove()})
@@ -89,7 +89,7 @@ void main(){
   const top=place()
   if(top!==old||api.rush||rings.some(r=>r[2]<1.6))moved=ms
   // Smooth while something moves, half the pace while it only drifts.
-  const gap=!stage||top>innerHeight*.1?ms-moved<400?0:30:90
+  const busy=!stage||top>innerHeight*.1,gap=door.light?busy?ms-moved<400?28:80:260:busy?ms-moved<400?0:30:90
   if(ms-last<gap||calm.matches&&!stale&&top===old)return
   const dt=Math.min(.06,(ms-last)/1000);last=ms;old=top;stale=false
   for(let i=0;i<2;i++)soft[i]+=(aim[i]-soft[i])*(1-Math.exp(-dt*4));turn+=(api.spin-turn)*(1-Math.exp(-dt*18))

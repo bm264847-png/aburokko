@@ -27,7 +27,7 @@ function drawField(x,feet,height,t,amount,front,eye){
   }
  }
  // Light rises off him and narrows towards the eye above.
- for(let i=0;i<440;i++){
+ for(let i=0;i<(door.light?200:440);i++){
   const [b,r,y,k,l]=dots[i],u=(k+t*(.05+.05*l))%1
   if(front!==(sin(b)>0))continue
   const wide=(.16+1.25*r)*(1-u)**1.4,dx=wide*cos(b)+.05*sin(current(t,u)+b),dy=-rise*u+wide*.16*sin(b)
@@ -37,7 +37,7 @@ function drawField(x,feet,height,t,amount,front,eye){
  }
  // Stones travel in depth, lift as the wave arrives and settle under gravity.
  g.globalCompositeOperation='source-over'
- for(let i=0;i<94;i++){
+ for(let i=0;i<(door.light?56:94);i++){
   const [b,r,y,k,l]=dots[i+910]
   let a=b+t*(.30+.52*(1-r)),z=sin(a)
   if(front!==(z>0))continue
