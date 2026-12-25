@@ -116,7 +116,7 @@ nav a>span{display:block}
 .uOpen img{display:block;width:100%;height:calc(100% - 40px);object-fit:cover;object-position:top}
 @media(max-width:740px){.uInfo{display:flex;align-items:center;justify-content:space-between;gap:16px;bottom:4.5%}.uInfo:before{inset:-50% -10%}.uInfo strong{font-size:25px;margin:0 0 5px}.uInfo small{font-size:15px}.uAct{margin:0;flex:none}}
 @media(max-height:500px) and (orientation:landscape){.uInfo{display:flex;align-items:center;gap:18px}.uAct{margin:0}.uHand b{top:52px;font-size:14px}.uHand.touch svg{width:44px;left:-18px}}
-@media(prefers-reduced-motion:reduce){.uAct .more i{animation:none}.uInfo small:after{content:'. Swipe or drag sideways to spin.'}}
+@media(prefers-reduced-motion:reduce){.uAct .more i{animation:none}}
 @media(min-width:741px){#theory .ask{margin:0 0 0 calc((100% - 6vw)*.4 + 6vw)}}
 @media(max-width:350px){.uInfo{gap:10px}.uInfo strong{font-size:20px;white-space:nowrap}.uInfo small{font-size:12.5px;white-space:nowrap}.uAct .more{padding:0 13px 0 12px;font-size:14px}}
 

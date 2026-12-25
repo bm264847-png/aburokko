@@ -57,14 +57,12 @@ nav{background:radial-gradient(120% 100% at 18% 0,#3d1508 0,#1d0b10 38%,#0b070b 
 :is(.uNav button,.uAct *,.quick,.cool,.reachout a,.whatsapp):focus-visible{outline-color:#ff9a66}
 
 /* Panes of glass */
-section#about article,#reach form div,#book,#gameEnd,.reachout a,#deck .playing>div:not(.back),#next{background:var(--pane),#0d090ec4;box-shadow:var(--edge),0 40px 80px -44px #000;color:var(--ink)}
+section#about article,#reach form div,#gameEnd,.reachout a,#deck .playing>div:not(.back),#next{background:var(--pane),#0d090ec4;box-shadow:var(--edge),0 40px 80px -44px #000;color:var(--ink)}
 @supports(backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  section#about article,#reach form div,.reachout a{background:var(--pane),#0d090e80;-webkit-backdrop-filter:blur(15px) saturate(1.5) brightness(1.15);backdrop-filter:blur(15px) saturate(1.5) brightness(1.15)}
 }
 section#about article{isolation:isolate}article>.aether,#reach form .aether{border-radius:inherit;opacity:.5;mix-blend-mode:screen}
 .portrait{box-shadow:0 0 0 1px #ffd9c02e}
-.chips button,#book label span{background:#ffe9d812;color:var(--ink);box-shadow:inset 0 0 0 1px #ffd9c036,inset 0 1px 0 #fff1e62e}
-.chips button:hover{background:#ffe9d824}.chips button[aria-pressed=true],#book input:checked+span{background:var(--jewel);color:#fff;box-shadow:inset 0 1px 0 #ffffff59}
 .says{background:linear-gradient(180deg,#fff8f1,#f0dccd);color:#1a0b06}.says a{color:#b3370a}
 .reachout a:first-child{background:var(--pane),#0d090e80}.reachout svg,.quick svg,.whatsapp svg{color:#ff9a66}
 .reachout a:hover,#reach .reachout a:hover{background:var(--jewel);color:#fff}.reachout a:hover svg,.quick:hover svg,.whatsapp:hover svg{color:#fff}
@@ -92,7 +90,6 @@ footer#contact>a span{color:#ff7a3c}
 /* Dialogs */
 dialog{background:#0d090e;color:var(--ink);box-shadow:var(--edge),0 40px 120px -30px #000}
 dialog::backdrop{background:#050408c7}
-#book .small,#book p{color:var(--soft)}
 
 /* About page */
 #start #scene{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}

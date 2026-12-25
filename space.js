@@ -10,7 +10,7 @@ const space=(()=>{
  if(!gl){view.remove();return api}
  const code=`precision highp float;
 #define S smoothstep
-uniform vec2 size,look;uniform vec3 far;uniform vec4 ring[2];uniform float veil,unit,time,y,spin,rush,dpr;uniform sampler2D gas,hole;
+uniform vec2 size,look;uniform vec3 far;uniform vec4 ring[2];uniform float veil,show,unit,time,y,spin,rush,dpr,side;uniform sampler2D gas,hole;
 float hash(vec2 a){vec3 b=fract(a.xyx*vec3(.1031,.11369,.13787));b+=dot(b,b.yzx+19.19);return fract((b.x+b.y)*b.z);}
 // near: how fast this layer passes. Close stars are bigger and quicker.
 vec3 stars(vec2 p,float n,float near,float big){
@@ -31,10 +31,13 @@ void main(){
  vec2 d=p-far.xy;float r2=dot(d,d)/(far.z*far.z);vec2 a=p-d*2.2/(r2+.6);
  vec2 g=a*.34+vec2(spin*.055+time*.0011,y*.075),s=vec2(rush*.05,0.);
  vec3 one=(texture2D(gas,g).rgb+texture2D(gas,g+s).rgb+texture2D(gas,g-s).rgb)/3.,two=texture2D(gas,a.yx*vec2(.21,-.27)+vec2(y*.05,spin*.045-time*.0008)+.37).rgb;
- vec3 c=vec3(.0022,.0014,.0034)+one*one*one*.34+two*two*two*.22+one*two*vec3(.09,.035,.06);
+ vec3 c=vec3(.0022,.0014,.0034)+one*one*one*.62+two*two*two*.44+one*two*vec3(.17,.06,.12);
+ // Slow liquid light, far behind the glass.
+ vec2 f=a*1.15+vec2(spin*.12,y*.5);for(int i=1;i<4;i++){float n=float(i);f+=vec2(.62/n*sin(n*1.5*f.y+time*.05+n*1.9),.55/n*cos(n*1.3*f.x-time*.04+n*2.6));}
+ float w=1.-abs(sin(f.x*.9+f.y*.45)),h=.5+.5*sin(f.x*.8-f.y*.6);w*=w;c+=mix(vec3(.050,.012,.030),vec3(.115,.030,.007),h)*(w*w*.62+w*.10);
  c+=stars(a,17.,.10,.62)*.55+stars(a+4.7,9.,.19,.95)*.75+stars(a+9.1,4.3,.34,1.5)*.9;
- vec2 b=d/far.z;b=vec2(b.x*.927+b.y*.375,-b.x*.375+b.y*.927);
- vec4 k=texture2D(hole,b/vec2(10.8,4.63)+.5)*step(abs(b.x),5.38)*step(abs(b.y),2.3);
+ vec2 b=d*vec2(side,1.)/far.z;b=vec2(b.x*.927+b.y*.375,-b.x*.375+b.y*.927);
+ vec4 k=texture2D(hole,b/vec2(10.8,4.63)+.5)*step(abs(b.x),5.38)*step(abs(b.y),2.3)*show;
  c=c*(1.-k.a)+k.rgb*k.rgb*k.a*veil*(.62+.06*sin(time*.7+b.x));
  c+=vec3(.62,.19,.05)*.055*exp(-sqrt(r2)*.5);
  // Light sliding over the pane itself.
@@ -53,7 +56,8 @@ void main(){
  gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
  gl.enableVertexAttribArray(0);gl.bindAttribLocation(program,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(program,'a'),2,gl.FLOAT,false,0,0)
- const at=n=>gl.getUniformLocation(program,n),u=Object.fromEntries(['size','look','far','veil','unit','time','y','spin','rush','dpr','gas','hole'].map(n=>[n,at(n)])),rings=[[0,0,9,0],[0,0,9,0]],ripple=at('ring[0]')
+ const at=n=>gl.getUniformLocation(program,n),u=Object.fromEntries(['size','look','far','veil','show','unit','time','y','spin','rush','dpr','side','gas','hole'].map(n=>[n,at(n)])),rings=[[0,0,9,0],[0,0,9,0]],ripple=at('ring[0]')
+ gl.uniform1f(u.side,document.dir==='rtl'?-1:1)
  let W=0,H=0,k=1,lost=false,ready=false,stale=true,last=0,moved=0,old=-1,turn=0
  const aim=[0,0],soft=[0,0]
  const fit=new ResizeObserver(()=>{
@@ -74,7 +78,7 @@ void main(){
   gl.uniform1i(u.gas,0);gl.uniform1i(u.hole,1);ready=true
  }).catch(()=>{})
  // Skip the work whenever another scene covers the window completely.
- const first=document.querySelector('#start'),stage=document.querySelector('.stage')
+ const first=document.querySelector('#start'),stage=document.querySelector('.stage'),near=document.querySelector('[data-hole]')
  function covered(){
   if(document.hidden)return true
   if(door.sky)return door.sky.covered
@@ -95,10 +99,18 @@ void main(){
   for(let i=0;i<2;i++)soft[i]+=(aim[i]-soft[i])*(1-Math.exp(-dt*4));turn+=(api.spin-turn)*(1-Math.exp(-dt*18))
   for(const r of rings)r[2]+=dt
   const min=Math.min(W,H),y=top/H,n=Math.round(y*.36/1.35-.1),odd=n&1,tall=H>W
-  const z=min*(tall?.044:.046)*(odd?1:1.35),x=W*(tall?.86:odd?.90:.80)
-  gl.uniform2f(u.size,view.width,view.height);gl.uniform1f(u.unit,min*k);gl.uniform1f(u.dpr,k);gl.uniform1f(u.veil,tall||document.querySelector('#start')?.5:.85);gl.uniform1f(u.time,calm.matches?20:ms*.001)
+  const z=min*(tall?.044:.046)*(odd?1:1.35),side=tall?.86:odd?.90:.80,x=W*(document.dir==='rtl'?1-side:side)
+  let hx=x/min,hy=(n*1.35+.42-y*.36)*H/min,hz=z/min,show=1,veil=tall||document.querySelector('#start')?.5:.85
+  if(near){
+   // The big one is fixed to the page, so it leaves with the first screen. Then the small one fades in.
+   const r=near.getBoundingClientRect();if(near.dataset.hole==='none')show=Math.max(0,Math.min(1,-r.bottom/H*3))
+   else{const size=Math.min(r.width*(tall?.25:.27),H*.21),cy=r.top+r.height*near.dataset.hole
+   if(cy>-size*2.6){hx=(r.left+r.width*.5)/min;hy=cy/min;hz=size/min;veil=1.15}else show=Math.min(1,(-cy/size-2.6)*.6)}
+  }
+  gl.uniform1f(u.show,show)
+  gl.uniform2f(u.size,view.width,view.height);gl.uniform1f(u.unit,min*k);gl.uniform1f(u.dpr,k);gl.uniform1f(u.veil,veil);gl.uniform1f(u.time,calm.matches?20:ms*.001)
   gl.uniform1f(u.y,calm.matches?0:y);gl.uniform1f(u.spin,turn);gl.uniform1f(u.rush,api.rush);gl.uniform2f(u.look,...soft)
-  gl.uniform3f(u.far,x/min,(n*1.35+.42-y*.36)*H/min,z/min);gl.uniform4fv(ripple,rings.flat())
+  gl.uniform3f(u.far,hx,hy,hz);gl.uniform4fv(ripple,rings.flat())
   gl.drawArrays(gl.TRIANGLES,0,3)
  }
  requestAnimationFrame(draw)

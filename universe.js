@@ -5,7 +5,7 @@
  const work=$('#work')
  if(!renderer||!projects.length)return
  const host=document.createElement('div')
- host.id='universe';host.setAttribute('role','group');host.setAttribute('aria-label','Featured websites')
+ host.id='universe';host.setAttribute('role','group');host.setAttribute('aria-label',TXT.home.sites)
  const view=document.createElement('canvas');view.setAttribute('aria-hidden','true')
  let gl
  try{gl=new T.WebGLRenderer({canvas:view,alpha:true,antialias:true,stencil:true,powerPreference:'high-performance'});gl.debug.checkShaderErrors=false}catch{return}
@@ -43,10 +43,10 @@
   const {name,status,image,url}=projects[id],el=make(url?'a':'button','uTab')
   if(url){el.href=url;el.target='_blank';el.rel='noopener';el.draggable=false}else{el.type='button';el.onclick=()=>showProject(projects[id])}
   const bar=make('span','uBar'),img=make('img')
-  bar.append(make('i'),make('i'),make('i'),make('b','',name),make('span',url?'':'plain',url?'Visit live site ↗':status))
+  bar.append(make('i'),make('i'),make('i'),make('b','',name),make('span',url?'':'plain',url?TXT.home.live:status))
   img.src=image;img.alt='';img.draggable=false
   el.append(bar,img)
-  el.setAttribute('aria-label',url?name+', visit live site (opens in a new tab)':name+', '+status+', see details')
+  el.setAttribute('aria-label',(url?TXT.home.liveLabel:TXT.home.seeLabel).replace('{name}',name).replace('{status}',status))
   if(slot>=count){el.tabIndex=-1;el.setAttribute('aria-hidden','true')}
   el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))turnTo(slot)})
   host.append(el)
@@ -55,7 +55,7 @@
  })
  const info=make('div','uInfo')
  // One control under the site. Everything else is done on the site itself, as the hand below shows.
- info.innerHTML='<div aria-live="polite"><strong></strong><small></small></div><div class="uAct"><button type="button" class="more"><i></i><i></i><i></i><span>Details</span></button></div>'
+ info.innerHTML='<div aria-live="polite"><strong></strong><small></small></div><div class="uAct"><button type="button" class="more"><i></i><i></i><i></i><span>'+TXT.home.details+'</span></button></div>'
  host.append(view,info)
  const more=info.querySelector('.more'),touchy=lite||matchMedia('(hover:none)').matches
  more.onclick=()=>showProject(projects[stops[shown]])
@@ -303,8 +303,8 @@
   shown=now;frontSince=clock;stopClip()
   const item=projects[stops[now]]
   info.querySelector('strong').textContent=item.name
-  info.querySelector('small').textContent=item.status+(item.url?(touchy?', tap it to visit':', click it to visit'):'')
-  more.setAttribute('aria-label','Details about '+item.name)
+  info.querySelector('small').textContent=item.status+(item.url?(touchy?TXT.home.tap:TXT.home.click):'')
+  more.setAttribute('aria-label',TXT.home.detailsLabel.replace('{name}',item.name))
  }
  // ---- The demonstration ------------------------------------------------
  // A ghost hand spins the dome, spins it back, then presses the live site and it opens.
@@ -350,7 +350,7 @@
   while(demo&&d.step<does.length&&t>=does[d.step][0])does[d.step++][1]()
   if(hold?.id==='demo')hold.x=x
   const down=hold?.id==='demo'||t>4.5&&t<4.85
-  const line=t<3.6?(touchy?'Swipe to spin':'Drag to spin'):t<4.9?(touchy?'Tap to visit':'Click to visit'):t<6.7?'You’re in.':'Your turn.'
+  const line=t<3.6?(touchy?TXT.home.swipe:TXT.home.drag):t<4.9?(touchy?TXT.home.tapVisit:TXT.home.clickVisit):t<6.7?TXT.home.inside:TXT.home.turn
   if(told.textContent!==line)told.textContent=line
   told.style.marginLeft=(clamp(x,90,W-104)-x).toFixed(1)+'px'
   ghost.classList.toggle('down',down)

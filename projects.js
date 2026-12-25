@@ -26,3 +26,5 @@ const projects = [
     "reelSlot": 2
   }
 ]
+// The words shown on the site live in words-*.js, once per language.
+projects.forEach((p,i)=>{const words=TXT.home.projects[i];if(words)[p.status,p.description]=words})

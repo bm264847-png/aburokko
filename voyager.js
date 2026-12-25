@@ -19,13 +19,18 @@ const voyager=(()=>{
  const read=(a,t)=>{const f=Math.max(0,Math.min(a.length-1.001,t*60)),i=f|0;return mix(a[i],a[i+1],f-i)}
  function measure(){
   if(!drift.length)rehearse()
-  const r=title.getBoundingClientRect(),f=contact.getBoundingClientRect(),s=getComputedStyle(title)
+  const r=title.getBoundingClientRect(),f=contact.getBoundingClientRect(),s=getComputedStyle(title),arrow=document.dir==='rtl'&&title.lastElementChild
   const test=document.createElement('canvas').getContext('2d')
   test.font=s.fontWeight+' '+s.fontSize+' Inter, Arial'
-  const m=test.measureText('L'),size=Math.min(w*(mobile?.366:.295),h*.59),k=size/1024,range=document.createRange()
+  const m=test.measureText(arrow?arrow.textContent:'L'),size=Math.min(w*(mobile?.366:.295),h*.59),k=size/1024,range=document.createRange()
   range.setStart(title.firstChild,0);range.setEnd(title.firstChild,1)
-  const ex=range.getBoundingClientRect().left+parseFloat(s.fontSize)*.116
-  const ey=r.top-f.top+(r.height-m.actualBoundingBoxAscent)/2
+  let ex=range.getBoundingClientRect().left+parseFloat(s.fontSize)*.116
+  let ey=r.top-f.top+(r.height-m.actualBoundingBoxAscent)/2
+  // Arabic begins on the other side, so there he leans on the arrow instead.
+  if(arrow){
+   const dot=document.createElement('i');dot.style.cssText='display:inline-block;width:0;height:0';arrow.append(dot)
+   ex=arrow.getBoundingClientRect().left-m.actualBoundingBoxLeft;ey=dot.getBoundingClientRect().bottom-f.top-m.actualBoundingBoxAscent;dot.remove()
+  }
   // His elbow rests on the first letter.
   const x=ex-size*(478-290)/1024,y=ey+size*(512-327)/1024
   shadow.style.cssText='width:'+size*.43+'px;height:'+size*.048+'px;left:'+(x-size*.24)+'px;top:'+(y+size*.46)+'px'

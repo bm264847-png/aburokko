@@ -1,6 +1,8 @@
 // Two pages, one visit. The About page wakes up behind the main one while the visitor
 // reads, so going in and out is a soft fade between two living pages. Nothing reloads.
 // Where that is not possible, the links simply open the page as usual.
+// Every page exists in three languages: about.html, about-ar.html, about-tr.html.
+const tongue=document.documentElement.lang==='en'?'':'-'+document.documentElement.lang
 const door=(()=>{
  const inside=self.name==='inside'&&parent!==self,real=requestAnimationFrame.bind(self),root=document.documentElement
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,api={inside,real,sky:null}
@@ -12,6 +14,8 @@ const door=(()=>{
  self.requestAnimationFrame=f=>held?held.push(f):real(f)
  const rest=()=>{if(!held){held=[];dispatchEvent(new Event('rest'))}}
  const wake=()=>{if(held){const list=held;held=null;list.forEach(f=>real(f));dispatchEvent(new Event('wake'))}}
+ // The film needs the whole phone for itself. The music may go on.
+ api.hold=()=>{held=held||[]};api.free=wake
  const shut=()=>{if(document.body.classList.contains('open'))document.querySelector('#toggle').click()}
  const target=e=>{
   const link=e.target.closest?.('a[href]')
@@ -22,7 +26,7 @@ const door=(()=>{
   const tell=m=>parent.postMessage({door:m},'*')
   tell({hello:1})
   api.leave=hash=>tell({leave:hash||'#home'})
-  addEventListener('click',e=>{const to=target(e);if(/^index\.html/.test(to)){e.preventDefault();api.leave(to.split('#')[1]&&'#'+to.split('#')[1])}})
+  addEventListener('click',e=>{const to=target(e);if(/^index(-\w\w)?\.html/.test(to)){e.preventDefault();api.leave(to.split('#')[1]&&'#'+to.split('#')[1])}})
   addEventListener('hush',e=>tell({hush:e.detail}))
   addEventListener('message',e=>{
    const m=e.source===parent&&e.data?.door;if(!m)return
@@ -51,10 +55,10 @@ const door=(()=>{
  const tell=m=>frame?.contentWindow?.postMessage({door:m},'*')
  const load=()=>{
   if(frame||!work())return
-  frame=document.createElement('iframe');frame.id=frame.name='inside';frame.title='About Ahmed Aburokko';frame.src='about.html'
+  frame=document.createElement('iframe');frame.id=frame.name='inside';frame.title='About Ahmed Aburokko';frame.src='about'+tongue+'.html'
   frame.tabIndex=-1;frame.setAttribute('aria-hidden','true')
   // Some places do not allow a page within a page. Then the link works the plain way.
-  frame.onload=()=>setTimeout(()=>{if(greeted)return;refused=true;frame.remove();if(wanted)location.assign('about.html'+(logo?'#logo':''))},250)
+  frame.onload=()=>setTimeout(()=>{if(greeted)return;refused=true;frame.remove();if(wanted)location.assign('about'+tongue+'.html'+(logo?'#logo':''))},250)
   document.body.append(frame)
  }
  // Between the two pages lies the same deep space: one melts into it, the other comes out.
@@ -78,13 +82,13 @@ const door=(()=>{
  }
  api.enter=(push=true)=>{
   if(open||wanted)return
-  if(!work())return location.assign('about.html'+(logo?'#logo':''))
+  if(!work())return location.assign('about'+tongue+'.html'+(logo?'#logo':''))
   load();wanted=true
   if(push)try{history.scrollRestoration='manual';history.pushState({about:1},'');pushed=history.state?.about===1}catch{pushed=false}
   if(ready)return show()
   // Tapped before it was awake: the page dims until it is.
   veil=document.createElement('div');veil.id='veil';document.body.append(veil)
-  late=setTimeout(()=>{if(wanted)location.assign('about.html'+(logo?'#logo':''))},9000)
+  late=setTimeout(()=>{if(wanted)location.assign('about'+tongue+'.html'+(logo?'#logo':''))},9000)
  }
  const close=hash=>{
   if(!open)return
@@ -118,13 +122,13 @@ const door=(()=>{
   if(open&&!e.state?.about){pushed=false;close()}
   else if(!open&&e.state?.about){pushed=true;api.enter(false)}
  })
- addEventListener('click',e=>{const to=target(e);if(/^about\.html/.test(to)&&work()){e.preventDefault();logo=/#logo/.test(to);api.enter()}})
+ addEventListener('click',e=>{const to=target(e);if(/^about(-\w\w)?\.html/.test(to)&&work()){e.preventDefault();logo=/#logo/.test(to);api.enter()}})
  document.addEventListener('DOMContentLoaded',()=>{
-  if(api.light){
+  if(api.light||!document.querySelector('#hook')){
    // Fetched while the visitor reads, opened only when asked for.
-   const near=document.querySelector('#hook')
+   const near=document.querySelector('#words')
    if(near)new IntersectionObserver(([e],watch)=>{if(!e.isIntersecting||navigator.connection?.saveData)return;watch.disconnect()
-    for(const [as,href] of [['document','about.html'],['style','about.css?v=loop2'],['script','aura.js?v=8'],['script','glass.js?v=12'],['script','blaze.js?v=fire7'],['script','about.js?v=13'],['script','assets/ember.js?v=4']]){const l=document.createElement('link');l.rel='prefetch';l.as=as;l.href=href;document.head.append(l)}
+    for(const [as,href] of [['document','about'+tongue+'.html'],['style','about.css?v=loop2'],['script','aura.js?v=8'],['script','glass.js?v=12'],['script','blaze.js?v=fire8'],['script','about.js?v=16'],['script','assets/ember.js?v=4']]){const l=document.createElement('link');l.rel='prefetch';l.as=as;l.href=href;document.head.append(l)}
    },{rootMargin:'60% 0px'}).observe(near)
    return
   }
@@ -160,18 +164,23 @@ const door=(()=>{
  addEventListener('pageshow',()=>document.body.classList.remove('departing'))
  addEventListener('click',e=>{
  let link=e.target.closest('a[href]')
- if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!link.getAttribute('href').match(/^(about|index)\.html/))return
+ if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!link.getAttribute('href').match(/^(about|index|websites|english|play)(-\w\w)?\.html/))return
  e.preventDefault();document.body.classList.add('departing')
- setTimeout(()=>location.assign(link.href+(link.hash?'':'#start')),390)
+ setTimeout(()=>location.assign(link.href+(link.hash||!/about(-\w\w)?\.html$/.test(link.href)?'':'#start')),390)
  })
- let replay=()=>{brand.classList.remove('spin');void brand.offsetWidth;brand.classList.add('spin')}
+ let rest,replay=()=>{brand.classList.remove('spin');void brand.offsetWidth;brand.classList.add('spin');clearTimeout(rest);rest=setTimeout(()=>brand.classList.remove('spin'),1500)}
+ // On phones the floating logo moves in one shared step, so the screen can rest in between.
+ if(door.light&&!reduced)setInterval(()=>{
+  if(document.hidden||brand.classList.contains('spin')||document.body.classList.contains('riding'))return
+  for(const a of brand.getAnimations({subtree:true}))if(/^logo/.test(a.animationName)){if(a.playState!=='paused')a.pause();a.currentTime=performance.now()}
+ },50)
  brand.onpointerenter=brand.onfocus=replay
  brand.onpointermove=e=>{let r=brand.getBoundingClientRect();brand.style.transform='perspective(130px) rotateY('+((e.clientX-r.left)/r.width-.5)*26+'deg)'}
  brand.onpointerleave=()=>brand.style.transform=''
- if(door.inside||location.hash||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||document.referrer.endsWith('about.html')||document.referrer.endsWith('index.html'))return
+ if(!document.documentElement.classList.contains('cosmic')||door.inside||location.hash||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||/(about|index|websites|english|play)(-\w\w)?\.html$/.test(document.referrer))return
  function reveal(){
  const splash=document.createElement('div')
- splash.className='splash';splash.innerHTML='<div class="lock spin">'+art+'<div class="waves"><i></i><i></i><i></i></div></div><div class="signature">Ahmed Aburokko</div><button>Skip intro ↗</button>'
+ splash.className='splash';splash.innerHTML='<div class="lock spin">'+art+'<div class="waves"><i></i><i></i><i></i></div></div><div class="signature">Ahmed Aburokko</div><button>'+TXT.skip+'</button>'
  document.body.append(splash)
  let lock=splash.querySelector('.lock')
  thread(lock)

@@ -38,9 +38,9 @@ vec4 gar(vec2 uv,float lift,float outer){
  return vec4(col,max(lost,1.-through));
 }
 `
- const behind=top+`uniform sampler2D gas;uniform vec4 hole;uniform float tilt,wake;
+ const behind=top+`uniform sampler2D gas;uniform vec4 hole;uniform float tilt,wake,side;
 void main(){
- vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y),b=(p-hole.xy)/hole.z;b.y=-b.y;
+ vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y),b=(p-hole.xy)/hole.z;b*=vec2(side,-1.);
  float l=length(b);
  // The same gas, in the same place, as space.js draws under the next sections.
  vec2 w=p/min(size.x,size.y),g1=w*.34+vec2(time*.0011,0.),e=p/size-.5;
@@ -185,7 +185,7 @@ void main(){
  const arms=[1,-1].map(f=>({f,x:0,y:0,vx:0,vy:0,z:0,lean:0,met:false})),lerp=(a,b,k)=>a+(b-a)*k,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x)
  // Where the painting sits, in page pixels: left, top, width.
  function seat(){
-  if(wide){const s=Math.min(H*.90,W*.60);return[W*.715-s*.5,H*.045,s]}
+  if(wide){const s=Math.min(H*.90,W*.60);return[W*(document.dir==='rtl'?.285:.715)-s*.5,H*.045,s]}
   const s=Math.min(W*1.06,H*.60);return[W*.5-s*.5,H*.745-s*.875,s]
  }
  function size(){
@@ -248,7 +248,7 @@ void main(){
   }
   const [X,Y,U]=seat(),iu=(x,y)=>[(x-X)/U,(y-Y)/U],wake=calm.matches?1:ease(clamp((clock-.05)/2.6))
   const live=!leaving&&(!lock||blast>1.3)&&(ptr.down||ptr.on),step=k=>1-Math.exp(-dt*k)
-  let goal=live?[ptr.x,ptr.y]:null;if(called)goal=[X+U*.80,Y+U*.80]
+  let goal=live?[ptr.x,ptr.y]:null;if(called)goal=[X+U*(document.dir==='rtl'&&!wide?.2:.8),Y+U*.8]
   // He looks at you all the time. His hand comes only when you touch the glass, even for a short click.
   const press=ptr.down||called||clock-tap<.85
   const gx=goal?clamp((goal[0]-X-U*.5)/(U*.55),-1,1):Math.sin(clock*.43)*.45,gy=goal?clamp((Y+U*.6-goal[1])/(U*.6),-1,1):Math.sin(clock*.61)*.3
@@ -267,13 +267,13 @@ void main(){
   if(!leaving){
    charge=clamp(charge+(meet?dt/1.7:-dt*1.5));if(goal)touch=[...iu(...goal),touch[2]]
    if(charge>.02)prepare();if(charge>=1){leaving=true;document.body.classList.add('departing');knock(touch[0],touch[1],2.6)}
-   tell(meet?'Hold on…':clock<missed?'So close. Hold longer.':'Touch the glass')
+   tell(meet?TXT.home.hold:clock<missed?TXT.home.missed:TXT.home.touch)
   }
   ask.style.setProperty('--c',charge);touch[2]=lerp(touch[2],leaving?1.3:meet?.45+charge*.7:0,step(7))
   if(leaving){open=Math.min(1,open+Math.max(dt,.004)/1.5);if(open===1){depart();return reset()}}
   const go=travel,swell=crush>0?1+.9*ease(clamp(crush/.6)):1,pinch=crush>0?1-ease(clamp((crush-.66)/.34)):1,mix=(a,b)=>lerp(a,b,go),hx=X+U*.497-look[0]*U*.02,hy=Y+U*.455,small=lock?lock[2]*.088*ease(clamp((dawn-.45)/1.1))+.01:1,hR=lock?blast?Math.max(1,U*.262*go):Math.max(.6,small*swell*pinch):U*.262,near=lock?1-ease(clamp((hR-26)/26)):0,hp=lock?[mix(lock[0],hx),mix(lock[1],hy)]:[hx,hy],lit=lock?Math.max(ease(clamp((dawn-.45)/.8))*(1-go),go):1
   const c=(clock+1.6)%5.9,blink=clock>3.2&&c<.26&&!leaving?Math.sin(c/.26*Math.PI):0,q=view.width/W,o=back.w/W,far=Math.hypot(W,H)/U*1.15
-  if(!lazy||(turnBack^=1))pass(0,back,{gas,hole:[hp[0]*o,hp[1]*o,hR*o,0],tilt:.30+look[0]*.05*go,wake:lock?lit*(1-near)*lerp(1,.45+.55*S(clamp((wake-.2)/.6)),go):S(clamp((wake-.35)/.6))})
+  if(!lazy||(turnBack^=1))pass(0,back,{gas,side:document.dir==='rtl'?-1:1,hole:[hp[0]*o,hp[1]*o,hR*o,0],tilt:.30+look[0]*.05*go,wake:lock?lit*(1-near)*lerp(1,.45+.55*S(clamp((wake-.2)/.6)),go):S(clamp((wake-.35)/.6))})
   pass(1,null,{pic:pics?pics[0]:none,hand:pics?pics[1]:none,iris:[hp[0]*q,hp[1]*q,hR*q,near*lit],here:lock?S(clamp((blast-.30)/.5)):1,logo:emblem||none,mark:lock?[lock[0]*q,lock[1]*q,lock[2]*.5*q,blast?0:Math.max(0,crush)]:[0,0,1,0],blast:lock?Math.min(3,blast):0,sill:.86,back:back.t,seat:[X*q,Y*q,U*q],touch,look,palm:new Float32Array(arms.flatMap(a=>[a.x*q,a.y*q,clamp(a.z),a.f])),ring,lean:arms.map(a=>-a.lean),wake,blink,narrow:(wide?0:1),charge:leaving?1+open*1.6:charge,open,rad:open*open*open*far})
  }
  const S=ease
@@ -293,5 +293,5 @@ void main(){
  }).catch(()=>{})
  // The logo screen calls this when it is done. Answers false when the scene can't take over.
  function collapse(then){if(lost||!lock||!emblem||crush>=0)return false;crush=0;after=then;return true}
- return{frame,reset,collapse}
+ return{frame,reset,collapse,seat:()=>lost?null:seat()}
 })()

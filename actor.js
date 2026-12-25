@@ -128,11 +128,11 @@ const actor=(()=>{
  const skin=new T.Texture,shapes=[];let sheet,small
  skin.generateMipmaps=true;skin.minFilter=T.LinearMipmapLinearFilter;skin.anisotropy=4
  const posed=dressed.catch(()=>{}).then(()=>curious).then(()=>{if(!renderer)throw 0;return later('assets/moves.js?v=1')}).then(async()=>{
-  sheet=new Image;sheet.src=moves.src;await sheet.decode();skin.image=sheet;skin.needsUpdate=true;api.sheet=sheet
+  sheet=new Image;sheet.src=moves.src;await sheet.decode();await self.lull?.();skin.image=sheet;skin.needsUpdate=true;api.sheet=sheet
   small=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
   // One figure at a time, so nothing on the page stalls.
-  for(let i=0;i<8;i++){shapes[i]=shape(i);await new Promise(r=>setTimeout(r,12))}
-  renderer.initTexture(skin);api.ready=true
+  for(let i=0;i<8;i++){await self.lull?.();shapes[i]=shape(i);await new Promise(r=>setTimeout(r,12))}
+  api.ready=true
  }).catch(()=>{})
  function shape(id){
   const [sx,sy,sw,sh,ox,oy,den]=moves.cut[id],f=PTS[id],step=13,nx=Math.ceil(sw/den/step),ny=Math.ceil(sh/den/step),g=new T.BufferGeometry

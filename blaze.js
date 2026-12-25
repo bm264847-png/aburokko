@@ -197,9 +197,9 @@ if(gpu)(()=>{
    shared.view.value.set(W,H);shared.box.value.set(...box);shared.unit.value=unit;shared.time.value=t
    shared.chest.value.set(cx,cy);shared.pitch.value=Math.max(H/320,3.9/scale)*(box[2]/opening(0)[2])
    // A coal, a held breath, then the heat goes through him.
-   const breath=ease(.022,.085,p),out=ease(.098,.20,p)
+   const breath=ease(.022,.085,p),out=ease(.098,.20,p),there=ease(.198,.24,p) // there: the ember answers "that kid is still in there"
    shared.leave.value=ease(.285,.385,p)
-   fire.heat.value=(.42+.85*breath-.42*out)*(1-ease(.29,.36,p))
+   fire.heat.value=(.42+.85*breath-.42*out+.5*there)*(1-ease(.29,.36,p))
    fire.tight.value=breath*(1-ease(.095,.13,p))
    fire.front.value=out*1.15
    fire.wave.value=ease(.094,.108,p)*(1-ease(.165,.20,p))

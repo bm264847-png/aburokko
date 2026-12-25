@@ -1,0 +1,27 @@
+/* The fall: the screen stands still and the film falls. */
+#tall{position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none}
+section#journey{height:100vh;height:100lvh}
+#journey .stage{position:relative;top:0;height:100vh;height:100lvh;min-height:0;overflow:hidden}
+#tremble{position:absolute;z-index:1;overflow:hidden;background:#000;pointer-events:none;contain:strict}
+.stage #tremble>#fall{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%;pointer-events:none;will-change:transform}
+.stage>canvas{z-index:1;left:0;top:0}.stage>canvas[hidden]{display:none}
+.stage>#tablet{z-index:0}.stage>#lead{z-index:2;top:0}
+.stage:after{content:'';position:absolute;z-index:1;inset:auto 0 0;height:46%;pointer-events:none;background:linear-gradient(#05040800,#050408a6 80%);opacity:0;transition:opacity .6s}
+.stage.speaking:after{opacity:1}
+#aside{z-index:2;bottom:calc(max(13%,96px) + 100lvh - 100svh)}
+#within{position:absolute;z-index:2;text-shadow:0 2px .5em #050408cc,0 0 .12em #05040899;will-change:transform,opacity}
+.stage .hud,.stage.opening .hud{bottom:calc(max(3.4%,22px) + 100lvh - 100svh);display:flex;gap:8px;z-index:3}
+#hold{position:relative;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:conic-gradient(#ff7a3c calc(var(--gone,0)*100%),#ffffff2e 0);cursor:pointer}
+#hold:before{content:'';position:absolute;inset:2px;border-radius:50%;background:#0d090e}
+#hold:after{content:'';position:absolute;left:50%;top:50%;width:12px;height:14px;translate:-40% -50%;background:#fff4ea;clip-path:polygon(0 0,100% 50%,0 100%)}
+.auto #hold:after{translate:-50% -50%;clip-path:polygon(0 0,33% 0,33% 100%,0 100%,0 0,67% 0,100% 0,100% 100%,67% 100%,67% 0)}
+#hold:focus-visible{outline:3px solid #ff7a3c;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.waiting #hold:before{animation:pulse_ 1s ease-in-out infinite alternate}@keyframes pulse_{to{background:#5e2a14}}}
+@media(min-width:741px),(orientation:landscape){
+ .playing-page #lead{display:block;inset-inline:5% auto;width:47%}.playing-page #lead[hidden]{display:none}
+ .playing-page #lead h2{margin-top:0;font-size:min(5.6vw,12svh)}html[lang=ar] .playing-page #lead h2{font-size:min(5vw,10svh)}
+ .playing-page #lead .say{transform:none!important;margin-top:4svh}
+}
+.riding header .brand svg,.riding header .brand path{animation-play-state:paused!important}
+#dawn{position:absolute;inset:0;z-index:1;visibility:hidden;pointer-events:none}
+.stage:after{z-index:2}.stage #aside{z-index:3}

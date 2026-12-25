@@ -1,22 +1,12 @@
-const profiles=[
- ['Web designer','What do your visitors <strong>actually come for</strong>? A course, a table, a <strong>first lesson</strong>? I design the page around that decision. Then we can talk about making the logo bigger.'],
- ['Software team manager','Is your team <strong>stuck on a decision</strong>, or just on its ninth meeting about it? I manage the software team at Istanbul Consulting Group (ICG) and study software engineering. I can help you <strong>weigh the options</strong> and <strong>plan the next build</strong>.'],
- ['English teacher & communication coach','Which <strong>conversation</strong> are you avoiding right now? Bring that one. I draw on <strong>almost a decade</strong> of teaching English and my experience in <strong>sales</strong> to help you practice it.'],
- ['Photographer','What does your <strong>profile picture</strong> say about you? People often see it <strong>before they read a word</strong>. If yours is cropped from a wedding, we should talk.']
-]
-const skills=[
- ['Web design','Page structure','Visual design','Interaction design','Development'],
- ['Technology','Software engineering','Team management','AI workflows','AI training'],
- ['Coaching','English conversation','Business English','Communication skills','Sales conversations'],
- ['Photography','Portraits','Light','Composition','Visual storytelling']
-]
-let slide=0,changed=-2000,prev=0,p=0,drag=null
+const {profiles,skills,marks}=TXT.about
+// He teaches first, so the teacher comes first.
+let slide=2,changed=-2000,prev=0,p=0,drag=null
 const profile=$('#profile'),header=$('header')
 function change(n){
  slide=(slide+n+profiles.length)%profiles.length;changed=performance.now()
- $('#initial').textContent=profiles[slide][0][0]
+ $('#initial').textContent=marks?marks[slide]:profiles[slide][0][0]
  $('#role').textContent=profiles[slide][0];$('#bio').innerHTML=profiles[slide][1]
- $('#number').textContent='[[ 00'+(slide+1)+' / 004 ]]'
+ document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.slide===slide))
  if(!quiet)$('.caption').animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:420})
 }
 change(0)
@@ -25,27 +15,8 @@ profile.onpointerup=e=>{if(!drag)return;let dx=e.clientX-drag[0];if(Math.abs(e.c
 profile.onpointercancel=()=>drag=null
 
 
-$('#left').onclick=()=>change(-1);$('#right').onclick=()=>change(1)
+const tabs=[...document.querySelectorAll('.switch button')];tabs.forEach(b=>b.onclick=()=>change(b.dataset.slide-slide))
 addEventListener('keydown',e=>{if(p>.8&&scrollY<$('#start').offsetHeight-H*.7&&e.key.startsWith('Arrow')&&['Left','Right'].includes(e.key.slice(5)))change(e.key==='ArrowLeft'?-1:1)})
-for(const item of projects){
- const link=document.createElement('a'),tag=document.createElement('span')
- link.href=item.url||'index.html#work'
- if(item.url){link.target='_blank';link.rel='noopener'}
- link.textContent=item.name+' ';tag.textContent=item.status+' ↗'
- link.append(tag);$('#siteList').append(link)
-}
-// The words light up where the pointer is. Without one, the light wanders over them by itself.
-const lit=$('#spectral');let lamp=[.2,.5],lampSeen=-9e3,lampOn=false,lampLast=0
-lit.parentNode.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=lit.getBoundingClientRect();lampSeen=performance.now();lamp=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]})
-new IntersectionObserver(([e])=>lampOn=e.isIntersecting).observe(lit)
-let lu=.2,lv=.5
-function shine(now){
- if(!lampOn||now-lampLast<30)return
- lampLast=now
- const own=now-lampSeen>1600,x=own?.5+.5*Math.sin(now*.00062):lamp[0],y=own?.5+.34*Math.sin(now*.00105):lamp[1],k=quiet?1:own?.07:.22
- lu+=((quiet?.35:x)-lu)*k;lv+=((quiet?.5:y)-lv)*k
- lit.style.setProperty('--u',(lu*100).toFixed(2)+'%');lit.style.setProperty('--v',(lv*100).toFixed(2)+'%')
-}
 // Playing-card suits: heart, spade, diamond, club.
 const suits=[
  'M12 21.2C7.4 17.3 2 13.2 2 8.3 2 5.2 4.3 3 7.1 3 9.100 3 10.900 4.100 12 6 13.100 4.100 14.900 3 16.900 3 19.700 3 22 5.200 22 8.300 22 13.200 16.600 17.300 12 21.200Z',
@@ -85,7 +56,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.inert)toggleMenu()})
 function go(y){scrollTo({top:y,behavior:quiet?'instant':'smooth'})}
 let playing=null
 const play=$('#explore')
-function pauseLight(){playing=null;play.textContent='▶ Sit back, I’ll scroll for you'}
+function pauseLight(){playing=null;play.textContent=TXT.about.play}
 function scrubLight(now){
  if(playing===null)return
  const at=Math.min(.89,(now-playing)/28000)
@@ -94,43 +65,20 @@ function scrubLight(now){
 }
 play.onclick=()=>{
  if(playing!==null)return pauseLight()
- playing=performance.now()-p*28000;play.textContent='Ⅱ Pause'
+ playing=performance.now()-p*28000;play.textContent=TXT.about.pause
 }
 for(const event of ['wheel','touchstart','keydown'])addEventListener(event,e=>{if(!play.contains(e.target))pauseLight()},{passive:true})
 document.addEventListener('click',e=>{if(!play.contains(e.target))pauseLight()})
 document.querySelectorAll('a[href^="#"]').forEach(el=>el.onclick=e=>{e.preventDefault();if(!menu.inert)toggleMenu();go($(el.hash).offsetTop)})
-$('form').onsubmit=e=>{e.preventDefault();location.href='mailto:ahmedaburokko@gmail.com?body='+encodeURIComponent($('#note').value)}
-let overscroll=0
-addEventListener('wheel',e=>{
- if(scrollY+innerHeight>=document.documentElement.scrollHeight-2&&e.deltaY>0&&menu.inert){
- overscroll+=e.deltaY;if(overscroll>550){overscroll=0;door.inside?door.leave('#work'):location.href='index.html#work'}
- }else overscroll=0
-},{passive:true})
 // Measured when the layout changes, not on every frame.
 let first,deckTop,deckHigh,contactTop
 const deck=$('#skills'),measure=()=>{first=$('#start').offsetHeight;deckTop=deck.offsetTop;deckHigh=deck.offsetHeight;contactTop=$('#contact').offsetTop}
 measure();new ResizeObserver(measure).observe(document.body);addEventListener('resize',measure)
-// The story is told one line at a time. What it is about is shown, never explained.
-const tale=[...document.querySelectorAll('#theory .lines p')],omens=[...document.querySelectorAll('#theory .sign')]
-let told=-1
-function tell(){
- const eye=H*(W<741?.62:.54);let best=0,gap=1e9
- tale.forEach((line,i)=>{const r=line.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-eye);if(d<gap){gap=d;best=i}})
- if(best===told)return
- told=best;tale.forEach((line,i)=>line.classList.toggle('on',i===best))
- omens.forEach((sign,i)=>sign.classList.toggle('on',i===+tale[best].dataset.omen))
-}
-$('#theory').classList.add('telling')
-new IntersectionObserver(([e])=>{removeEventListener('scroll',tell);if(e.isIntersecting){addEventListener('scroll',tell,{passive:true});tell()}}).observe($('#theory'))
 // Whoever came for the logo does not have to find it: the page scrolls itself there.
 let soon=0
 const guide=()=>{if(quiet)return;clearTimeout(soon);soon=setTimeout(()=>{if(scrollY<H*.2&&playing===null)play.click()},1100)}
 for(const event of ['wheel','touchstart','keydown','rest'])addEventListener(event,()=>clearTimeout(soon),{passive:true})
 addEventListener('enter',e=>{p=0;pauseLight();clearTimeout(soon);if(e.detail)guide()})
-// Nobody gets a straight answer.
-const replies=['Yes.','It hasn’t blinked at you yet. I’d take that as a good sign.','He never called back, so I can’t ask him.','You’re the first person to ask twice.','Lower your voice.']
-let asked=0
-$('#planned').onclick=()=>{const r=$('#reply');r.textContent=replies[asked++%replies.length];$('#planned').textContent='Ask again';if(!quiet)r.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})}
 function animate(now){
  requestAnimationFrame(animate)
  let dt=Math.min(.08,(now-prev)/1000);prev=now
@@ -140,7 +88,8 @@ function animate(now){
  let intro=ease(.012,.078,p),end=ease(.78,.84,p)
  $('h1').style.opacity=1-intro;$('h1').style.translate='0 '+intro*30+'%'
  play.style.opacity=playing!==null?1:1-ease(.73,.80,p);play.inert=playing===null&&p>.80
- $('#spark').style.opacity=ease(.185,.215,p)-ease(.285,.315,p)
+ // One sentence, a breath, and the second one arrives while the ember brightens.
+ $('#spark').style.opacity=ease(.14,.17,p)-ease(.298,.325,p);$('#spark span').style.opacity=ease(.198,.235,p)
  $('#statement').style.opacity=ease(.485,.52,p)-ease(.565,.618,p)
  $('#profileIntro').style.opacity=ease(.686,.722,p)-ease(.755,.802,p)
  profile.style.opacity=end;profile.inert=end<.5
@@ -157,7 +106,7 @@ function animate(now){
  card.style.transform='translate('+x+'px,'+(cy-(hover?10:0))+'px) rotateZ('+((i-1.5)*(1-spread)*5)+'deg) rotateY('+(180*(1-flip)+(open?180:0)+(hover?(px-.5)*22:0))+'deg)'
  })
  }
- shine(now);if(Math.abs(y-contactTop)<H)scatter(t)
+ if(Math.abs(y-contactTop)<H)scatter(t)
  
 }
 const built=!gpu?[]:scenes.map(([scene,into])=>{gpu.setRenderTarget(into);const done=gpu.compileAsync(scene,cam);gpu.setRenderTarget(null);return done})

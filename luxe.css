@@ -81,7 +81,8 @@ section#contact>a.pill,section#contact .whatsapp{box-shadow:inset 0 1px 0 #fffff
 
 /* The line that appears with the ring of light */
 #start #spark{position:absolute;left:5%;width:90%;bottom:7%;opacity:0;pointer-events:none;text-align:center;font-size:min(3.1vw,5svh);line-height:1.08;letter-spacing:-.045em;text-shadow:0 2px 24px #000c,0 0 2px #0008}
-#start #spark span{display:block;font:italic min(7.2vw,11.5svh)/1 Georgia,"Times New Roman",serif;letter-spacing:-.055em;margin-top:.06em}
+#start #spark{text-wrap:balance}#start #spark span{display:block;text-wrap:balance;font:italic min(7.2vw,11.5svh)/1 Georgia,"Times New Roman",serif;letter-spacing:-.055em;margin-top:.06em}
+@media(max-height:560px) and (orientation:landscape){#start #spark{bottom:66px}}
 @media(max-width:740px) and (orientation:portrait){#start #spark{font-size:min(5.4vw,3svh);bottom:13.5%}#start #spark span{font-size:min(12vw,6.4svh);margin-top:.12em}}
 /* The opening fades up once the portrait is there. The crosses belong to a later scene. */
 #start .marks{opacity:0}

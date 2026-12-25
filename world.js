@@ -1,20 +1,18 @@
 const T=THREE,$=s=>document.querySelector(s),home=$('#home'),stage=$('.stage'),journey=$('#journey')
-let renderer,canvas=document.createElement('canvas'),fallback
+let renderer,canvas=document.createElement('canvas')
 try{
  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!door.light})
  renderer.debug.checkShaderErrors=false
  stage.append(canvas)
-}catch{
- fallback=document.createElement('video')
- fallback.src='assets/descent.mp4?v=2';fallback.muted=true;fallback.playsInline=true;fallback.preload='auto'
- stage.append(fallback)
-
-}
+}catch{} // Without 3D graphics the film still plays, and a plain picture of him lands.
 // Pictures for later sections wait until the opening is on screen.
-const settled=new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}))
+// Whoever broke the glass on the main page is already falling, so nothing waits then.
+const diving=location.hash==='#dive'
+const settled=diving||document.readyState==='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r,{once:true}))
+if(diving)for(const f of ['wardrobe.js?v=2','moves.js?v=1']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href='assets/'+f;document.head.append(l)}
 const later=src=>settled.then(()=>new Promise((done,fail)=>{const s=document.createElement('script');s.src=src;s.onload=done;s.onerror=fail;document.body.append(s)}))
-// The pictures of the journey follow once the visitor starts to move, so they never hold up the opening on a phone.
-const curious=door.light?settled.then(()=>new Promise(r=>{for(const e of ['scroll','pointerdown'])addEventListener(e,r,{once:true,passive:true});setTimeout(r,9000)})):Promise.resolve()
+// On a phone the pictures of the journey follow a moment later, so they never hold up the opening.
+const curious=door.light&&!diving?settled.then(()=>new Promise(r=>{for(const e of ['scroll','pointerdown'])addEventListener(e,r,{once:true,passive:true});setTimeout(r,1500)})):Promise.resolve()
 const dressed=later('assets/wardrobe.js?v=2').then(()=>wardrobe)
 const V=T.Vector3, PI=Math.PI,{sin,cos,pow}=Math
 let seed=1929796734,rand=()=> (seed=seed*16807%2147483647)/2147483647

@@ -1,18 +1,13 @@
 /* Mini Ahmed and the stacking game. */
 .mini{position:absolute;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;transform-origin:50% 98%;touch-action:manipulation;z-index:2}
 .mini:active{scale:.94}
-.mini:focus-visible,.chips button:focus-visible,#pad:focus-visible,#gameEnd :focus-visible{outline:3px solid #ff7a3c;outline-offset:3px;border-radius:18px}
+.mini:focus-visible,#pad:focus-visible,#gameEnd :focus-visible{outline:3px solid #ff7a3c;outline-offset:3px;border-radius:18px}
 #mini{width:clamp(128px,12vw,196px);right:5%;bottom:calc(100% - 4px)}
 .says{position:absolute;right:calc(5% + clamp(112px,10.6vw,172px));bottom:calc(100% + 46px);width:max-content;max-width:min(230px,46vw);padding:12px 17px;border-radius:20px 20px 4px 20px;background:#0b1420;color:#fff;font-size:16px;line-height:1.25;opacity:0;visibility:hidden;transform:scale(.7);transform-origin:100% 100%;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1),visibility .2s;z-index:3}
 .says.on{opacity:1;visibility:visible;transform:none}.says a{color:#ff9a66;text-decoration:underline;text-underline-offset:3px}
 #about article{overflow:visible}
 section#about{padding-top:calc(clamp(128px,12vw,196px) + 92px)}
 #home .intro p{max-width:23em}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin:-.2em 0 1.1em}
-.chips button{min-height:44px;padding:0 18px;border-radius:30px;background:#fff;color:#0b1420;font-size:clamp(15px,1.15vw,21px);box-shadow:inset 0 0 0 1px #0b142024,0 8px 18px -12px #0b142080;touch-action:manipulation}
-.chips button:hover{transform:translateY(-2px) rotate(-1deg)}
-.chips button[aria-pressed=true]{background:var(--jewel);color:#fff}
-#about #answer{min-height:2.72em;padding-left:.8em;border-left:3px solid #ff7a3c}
 
 #play{display:grid;grid-template-columns:1fr auto;gap:6vw;align-items:center;min-height:100svh;padding:120px 8% 70px;overflow:hidden;color:#eaf3fc;background:radial-gradient(60% 70% at 78% 62%,#1c3d61 0,transparent 72%),#060a12}
 #play small{color:#ff9a66;opacity:1}
@@ -40,7 +35,6 @@ section#about{padding-top:calc(clamp(128px,12vw,196px) + 92px)}
  section#about{padding-top:110px}
  #mini{width:132px;right:3%}.says{right:calc(3% + 112px);bottom:calc(100% + 40px)}
  #feed{margin-bottom:134px}#feed p{font-size:21px}
- .chips button{padding:0 15px}
  #play{display:block;padding:96px 6% 60px}
  #play h2{font-size:min(10.4vw,6svh)}
  .tally{margin:1em 0 .5em;gap:30px}.tally strong{font-size:38px}
@@ -53,25 +47,7 @@ section#about{padding-top:calc(clamp(128px,12vw,196px) + 92px)}
  .board{width:58svh;margin-top:20svh}#coach{width:26%}.nudge{display:none}
 }
 body section#about article{box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 1px 0 #fff,inset 0 -18px 36px -24px #8fbdec66,0 34px 70px -38px #17335373}
-#book{width:min(640px,94%);background:#f4f8fc;color:#0b1420;overflow:auto}
-#book form{padding:clamp(26px,5vw,48px)}
-#book h2{font-size:clamp(30px,4.4vw,50px);line-height:1.02;letter-spacing:-.065em;margin:0 44px .45em 0}
-#book p{font-size:18px;line-height:1.4;letter-spacing:-.03em;margin:0 0 1.2em}
-#book fieldset{border:0;padding:0;margin:0 0 20px}#book legend{padding:0;margin:0 0 10px;font-weight:650;font-size:17px;letter-spacing:-.03em}
-#book .chips{margin:0;gap:8px;padding:0}#book fieldset{min-width:0}
-#book label{position:relative;cursor:pointer}#book input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
-#book label span{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:30px;background:#fff;box-shadow:inset 0 0 0 1px #0b142024;font-size:16px;letter-spacing:-.03em}
-#book input:checked+span{background:var(--onyx);color:#fff}
-#book input:focus-visible+span,#book a:focus-visible,#book .close:focus-visible{outline:3px solid #ff7a3c;outline-offset:3px}
-#book .send{display:grid;place-items:center;min-height:54px;border-radius:30px;background:var(--jewel);color:#fff;font-size:19px;margin:22px 0 8px}
-#book .send:hover{filter:brightness(1.12)}
-#book .small{font-size:15px;margin:0;color:#33475c}#book .small a{text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
-#book .close{z-index:3}
-#book{max-height:96svh;scrollbar-width:none}
-#book .chips{display:grid;grid-template-columns:repeat(2,1fr)}#book .day .chips{grid-template-columns:repeat(4,1fr)}#book .part .chips{grid-template-columns:repeat(3,1fr)}
-#book label span{padding:0 6px;white-space:nowrap}
 .says strong{font-size:1.06em}
-@media(max-width:740px){#book form{padding:22px 18px 14px}#book h2{font-size:30px;line-height:44px;margin-bottom:12px}#book fieldset{margin-bottom:16px}#book legend{font-size:16px;margin-bottom:8px}#book .chips{gap:7px}#book label span{font-size:15px}#book .send{margin-top:18px}}
 
 /* The black hole beside the About card eats what ruins websites. */
 #feed{position:relative;aspect-ratio:1/1.08;min-width:0}

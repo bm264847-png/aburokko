@@ -101,7 +101,7 @@ void main(){
   for(const p of panels)if(shown(p)&&(p.stale||!calm.matches))draw(p,calm.matches?9:9+ms*.00032)
  }
  panel('nav',STEEL)
- panel('section#about article,#reach form div',ICE)
+ panel('section#about article,#reach form div,.glass.live',ICE)
  panel('.cool',JEWEL)
  requestAnimationFrame(tick)
 })()

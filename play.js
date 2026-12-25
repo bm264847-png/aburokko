@@ -12,14 +12,8 @@ const hop=(el,high=16)=>{
 
 // ---- The About card ------------------------------------------------------
 ;(()=>{
- const mini=$('#mini'),says=$('#miniSays'),answer=$('#answer'),chips=[...document.querySelectorAll('.chips button')]
- const answers=[
-  [2,1,'Learning? In your free time? <strong>Okay, teacher’s pet.</strong>'],
-  [1,5,'A whole course? <strong>You couldn’t even pick lunch today.</strong>'],
-  [2,2,'Talking to strangers online. <strong>Your mom warned you about this.</strong>'],
-  [2,5,'Wow. Not even a goodbye. <strong>So that’s why you’re single.</strong>']
- ]
- const pokes=[[2,2,'I study software engineering so strangers can poke me.'],[2,0,'I’m not ignoring you. I’m loading.'],[0,5,'I set boundaries. You clicked through them.'],[1,5,'Again and I’ll open a pop-up. With a newsletter.'],[2,4,'Five pokes, zero emails. <a href="#play">At least play my game →</a>']]
+ const mini=$('#mini'),says=$('#miniSays')
+ const poses=[[2,2],[2,0],[0,5],[1,5],[2,4]],pokes=TXT.play.pokes.map((text,i)=>[...poses[i],text])
  let poked=0,quietDown
  function say(text){
   says.innerHTML=text;says.classList.add('on');clearTimeout(quietDown)
@@ -30,7 +24,7 @@ const hop=(el,high=16)=>{
  new IntersectionObserver(([e],watch)=>{
   if(!e.isIntersecting)return
   watch.disconnect()
-  if(!poked){pose(mini,0,5);says.innerHTML='<strong>Don’t poke me.</strong>';says.classList.add('on')}
+  if(!poked){pose(mini,0,5);says.innerHTML=TXT.play.dont;says.classList.add('on')}
  },{rootMargin:'-14% 0px -22% 0px'}).observe(mini)
  mini.onclick=()=>{
   const [sheet,frame,text]=pokes[poked++%pokes.length]
@@ -40,36 +34,17 @@ const hop=(el,high=16)=>{
   if(!e.target.closest('a'))return
   e.preventDefault();room('playRoom')
  }
- chips.forEach((chip,i)=>chip.onclick=()=>{
-  const [sheet,frame,text]=answers[i]
-  chips.forEach(c=>c.setAttribute('aria-pressed',c===chip))
-  answer.innerHTML=text;pose(mini,sheet,frame);hop(mini);says.classList.remove('on')
-  if(!reduce)answer.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})
- })
 
  // A small black hole with everything that ruins a website going round it.
  // Tap one and it falls in. Now and then the hole helps itself.
  const feed=$('#feed'),sky=feed.querySelector('canvas'),g=sky.getContext('2d'),{sin,cos,min,max,PI,random}=Math,TAU=PI*2
- const junk=[
-  ['Cookie banner',2,1,'Nobody ever read it. <strong>Not even the lawyer.</strong>'],
-  ['Pop-up',2,5,'It asked for your email <strong>before your name.</strong>'],
-  ['Autoplay music',2,2,'<strong>2007 called.</strong> The hole hung up.'],
-  ['Lorem ipsum',1,5,'It was live for <strong>three years.</strong>'],
-  ['Stock handshake',2,1,'Those two men <strong>have never met.</strong>'],
-  ['Comic Sans',2,2,'Last seen <strong>on a gravestone.</strong>'],
-  ['Slow loading',1,5,'Your client had <strong>grandkids</strong> by the time it opened.'],
-  ['Chatbot',2,5,'“I didn’t get that.” <strong>It gets it now.</strong>'],
-  ['12 fonts',2,1,'<strong>Ransom notes</strong> have more discipline.'],
-  ['Bigger logo',2,2,'The client cried. <strong>The hole didn’t.</strong>'],
-  ['CAPTCHA',1,5,'It couldn’t prove <strong>it wasn’t a snack.</strong>'],
-  ['Error 404',2,1,'It’s not lost anymore. <strong>It’s just gone.</strong>']
- ]
+ const faces=[[2,1],[2,5],[2,2],[1,5],[2,1],[2,2],[1,5],[2,5],[2,1],[2,2],[1,5],[2,1]],junk=TXT.play.junk.map(([word,text],i)=>[word,...faces[i],text])
  let hole=null,w=0,h=0,k=1,turn=0,gulp=0,seen=false,going=false,then=0,upNext=0,fed=0,pace=1,slow=false,quietAt=performance.now()+6000
  const count=innerWidth<=740?6:7,tags=[],sparks=Array.from({length:230},()=>({a:random()*TAU,r:1.45+2.7*random()**1.6,s:.5+random(),b:random()})),bits=[]
- const fill=t=>{t.what=junk[upNext++%junk.length];t.el.textContent=t.what[0];t.el.setAttribute('aria-label','Feed the black hole: '+t.what[0]);t.wide=t.el.offsetWidth;t.high=t.el.offsetHeight;t.fall=0;t.far=reduce?0:1}
+ const fill=t=>{t.what=junk[upNext++%junk.length];t.el.textContent=t.what[0];t.el.setAttribute('aria-label',TXT.play.feed+t.what[0]);t.wide=t.el.offsetWidth;t.high=t.el.offsetHeight;t.fall=0;t.far=reduce?0:1}
  const eat=(t,loud)=>{
   if(t.fall)return
-  if(loud){const [,sheet,frame,text]=t.what;fed++;quietAt=performance.now()+9000;pose(mini,sheet,frame);hop(mini,18);say(fed%6?text:'Six down. <a href="#play">Now try building one →</a>');navigator.vibrate?.(10)}
+  if(loud){const [,sheet,frame,text]=t.what;fed++;quietAt=performance.now()+9000;pose(mini,sheet,frame);hop(mini,18);say(fed%6?text:TXT.play.six);navigator.vibrate?.(10)}
   if(reduce){fill(t);lay();return}
   t.fall=.001;t.el.style.pointerEvents='none'
  }
@@ -138,15 +113,13 @@ const hop=(el,high=16)=>{
 ;(()=>{
  const pad=$('#pad'),g=$('#tower').getContext('2d'),coach=$('#coach'),quip=$('#quip'),end=$('#gameEnd'),hint=$('#padHint')
  const W=360,H=440,tall=30,floor=H-46,wide=204
- const names=['Footer','Contact form','Reviews','Gallery','Prices','About us','Big promise','Menu','Bigger logo','Newsletter','Cookie banner','Dark mode','Even bigger logo','Live chat','Pop-up (sorry)','Confetti','FAQ nobody reads','Secret page','Logo, but huge','Easter egg']
+ const {names,lines,cheers}=TXT.play
  const looks=[['#7d1f06','#ffe9d8'],['#fff1e6','#1a0b06'],['#e5a37c','#1a0b06'],['#ff7a3c','#220b02'],['#fff1e6','#1a0b06'],['#4b2438','#ffe6ee']]
- const lines={2:'Two sections. <strong>Some agencies would invoice now.</strong>',4:'Client: “Make the <strong>logo bigger</strong>.” It’s the only thing on the page.',7:'Client: “My nephew could do this.” <strong>So where is he?</strong>',10:'Ten. <strong>Fine. I was wrong.</strong> Don’t screenshot this.',14:'final_v2_REAL_final. <strong>We both know it isn’t.</strong>',19:'Your boss thinks you’re in a meeting. <strong>So does mine.</strong>',25:'You’ve now outlasted <strong>all my gym memberships</strong>.',35:'Go home. <strong>They’ve changed the locks.</strong>'}
- const cheers=['Pixel perfect.','Disgustingly good.','Your mother was wrong about you.','My designer is crying. I’m the designer.','Do you have friends?']
  let state='idle',tower,block,bits=[],combo=0,score=0,best=0,cam=0,zoom=1,shake=0,seen=false,running=false,last=0,overAt=0,ratio=0,tone
  try{best=+localStorage.getItem('stackBest')||0}catch{}
  $('#best').textContent=best
  // The button outside remembers how the dare went.
- const dare=()=>{if(best)$('#dare').textContent=best<10?'Your best: '+best+'. Ouch.':'Your best: '+best+'. Lucky.'}
+ const dare=()=>{if(best)$('#dare').textContent=TXT.play.best[best<10?0:1].replace('{n}',best)}
  dare()
 
  function next(){
@@ -171,9 +144,9 @@ const hop=(el,high=16)=>{
   for(let i=0;i<n;i++)bits.push({x:x+Math.random()*w,y,vx:(Math.random()-.5)*190,vy:-60-Math.random()*190,life:.5+Math.random()*.45,r:1.2+Math.random()*2.1})
  }
  function start(){
-  reset();state='play';pad.style.touchAction='none';pad.setAttribute('aria-label','Drop the section')
+  reset();state='play';pad.style.touchAction='none';pad.setAttribute('aria-label',TXT.play.drop)
   $('#score').textContent=0;end.hidden=true;hint.hidden=true
-  quip.innerHTML='Tap to <strong>drop</strong>. Line it up.';pose(coach,2,0);wake()
+  quip.innerHTML=TXT.play.aim;pose(coach,2,0);wake()
   // Bring the whole board on screen before the first drop.
   const r=pad.getBoundingClientRect()
   if(r.bottom>innerHeight-8||r.top<90)$('#playRoom').scrollBy({top:r.bottom-innerHeight+14,behavior:reduce?'instant':'smooth'})
@@ -201,13 +174,13 @@ const hop=(el,high=16)=>{
  }
  function finish(){
   bits.push({...block,y:floor-tall*(tower.length+1),vx:block.dir*40,vy:-20,turn:0,spin:block.dir*2,piece:true,life:2})
-  state='over';overAt=performance.now();shake=reduce?0:1;pad.style.touchAction='';pad.setAttribute('aria-label','Play again')
+  state='over';overAt=performance.now();shake=reduce?0:1;pad.style.touchAction='';pad.setAttribute('aria-label',TXT.play.over)
   pose(coach,1,5);hop(coach,8);navigator.vibrate?.(60)
   const record=score>best
   if(record){best=score;$('#best').textContent=best;try{localStorage.setItem('stackBest',best)}catch{}dare()}
-  $('#endScore').textContent=score+(score===1?' section':' sections')
-  $('#endLine').textContent=(record&&score>2?'New best! ':'')+(score<3?'That lasted as long as my New Year’s resolutions.':score<7?'“It worked on my computer.” Beautiful last words.':score<10?'So close to 10. We’ll put that on the gravestone.':score<14?'You got your 10. I was wrong. Tell no one.':score<20?'It died doing what it loved: almost working.':'Incredible. Nobody will believe you. Nobody asked, either.')
-  quip.innerHTML='So who’s building your real one? <strong>Not you, obviously.</strong>'
+  $('#endScore').textContent=score===1?TXT.play.one:TXT.play.sections.replace('{n}',score)
+  $('#endLine').textContent=(record&&score>2?TXT.play.record:'')+TXT.play.ends[score<3?0:score<7?1:score<10?2:score<14?3:score<20?4:5]
+  quip.innerHTML=TXT.play.real
   setTimeout(()=>{if(state==='over')end.hidden=false},650)
  }
 
@@ -273,10 +246,9 @@ const hop=(el,high=16)=>{
  pad.addEventListener('keydown',e=>{if(state==='play'&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)drop()}})
  pad.addEventListener('keyup',e=>{if(state==='play'&&e.key===' ')e.preventDefault()})
  pad.addEventListener('click',()=>{if(state==='idle'||state==='over'&&performance.now()-overAt>700)start()})
- $('#bookIt').onclick=e=>{e.preventDefault();book()}
  $('#again').onclick=()=>{start();pad.focus({preventScroll:true})}
  new ResizeObserver(()=>{fit();if(tower)draw()}).observe(pad)
  new IntersectionObserver(([e])=>{seen=e.isIntersecting;wake()},{threshold:.15}).observe(pad)
- pose(coach,2,4);coach.onclick=()=>{hop(coach,22);quip.innerHTML='I’m <strong>management</strong>. I point at things until they break.'}
+ pose(coach,2,4);coach.onclick=()=>{hop(coach,22);quip.innerHTML=TXT.play.boss}
  reset()
 })()
