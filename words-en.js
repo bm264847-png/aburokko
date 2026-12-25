@@ -57,6 +57,7 @@ const TXT={
   shot:'{name} home page',visit:'Visit site ↗',clickCard:' · Click to visit',
   projects:[
    ['Live website','Study in Türkiye, or learn to <strong>fly a plane</strong>? Students can explore their options, browse professional courses and find a route into pilot training. I used a rotating globe and flight-board details to connect those paths.'],
+   ['Redesign concept','Ever walked into a garage <strong>without leaving your couch</strong>? Scroll, and you go from the street, through the door, to the car on the lift. It’s my redesign concept for a family-owned shop in Brooklyn. It isn’t their official site, and the film is AI-made.'],
    ['Café concept','Can a website make you <strong>smell the coffee</strong>? A one-page concept for a Midtown espresso bar. The menu, café story and directions share a warm coffee palette and a single scroll. The product visuals are concepts.'],
    ['In progress','<strong>Inner peace</strong>, or a roundhouse kick? Choose yoga by the water or martial arts in the dojo. I designed the split screen so your choice sets the pace of the scroll, from a quiet walk to a descent through a torchlit hall. Trainer content is still pending.']
   ]

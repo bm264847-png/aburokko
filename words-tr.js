@@ -53,6 +53,7 @@ const TXT={
   shot:'{name} ana sayfası',visit:'Siteye gidin ↗',clickCard:' · Ziyaret için tıklayın',
   projects:[
    ['Yayında','Türkiye’de okumak mı, yoksa <strong>uçak kullanmayı</strong> öğrenmek mi? Öğrenciler burada seçeneklerine bakıyor, mesleki kursları inceliyor, pilot eğitimine giden yolu buluyor. Hepsini dönen bir dünya ve havaalanındaki gibi bir uçuş panosuyla birleştirdim.'],
+   ['Yenileme konsepti','Koltuğunuzdan kalkmadan <strong>bir tamirhaneye girdiniz mi hiç</strong>? Sayfayı kaydırdıkça sokaktan kapıya, oradan liftteki arabaya yürüyorsunuz. Brooklyn’deki bir aile işletmesi için hazırladığım yeni site fikri. Resmî siteleri değil, film de yapay zekâ ürünü.'],
    ['Kafe konsepti','Bir site size <strong>kahvenin kokusunu</strong> duyurabilir mi? Midtown’daki bir espresso bar için tek sayfalık konsept: menü, hikâye ve yol tarifi, hepsi sıcak kahve tonlarında. Ürün görselleri temsilî.'],
    ['Yapım aşamasında','<strong>İç huzur</strong> mu, döner tekme mi? Su kenarında yoga ya da dojoda dövüş sanatları, siz seçin. Ekranı ikiye böldüm, tempoyu seçiminiz belirliyor: sakin bir yürüyüş ya da meşalelerle aydınlanan bir salona iniş. Hocayla ilgili bölümler henüz eklenmedi.']
   ]

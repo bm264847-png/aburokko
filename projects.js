@@ -10,6 +10,14 @@ const projects = [
     "reelSlot": 0
   },
   {
+    "name": "L & B Auto Repair",
+    "status": "Redesign concept",
+    "description": "Ever walked into a garage <strong>without leaving your couch</strong>? Scroll, and you go from the street, through the door, to the car on the lift. It’s my redesign concept for a family-owned shop in Brooklyn. It isn’t their official site, and the film is AI-made.",
+    "image": "assets/3.webp",
+    "phone": "assets/3-phone.webp",
+    "url": "https://bm264847-png.github.io/lb-auto-repair-preview/"
+  },
+  {
     "name": "Manhattan Espresso Cafe",
     "status": "Café concept",
     "description": "Can a website make you <strong>smell the coffee</strong>? A one-page concept for a Midtown espresso bar. The menu, café story and directions share a warm coffee palette and a single scroll. The product visuals are concepts.",
