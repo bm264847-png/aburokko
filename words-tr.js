@@ -75,7 +75,7 @@ const TXT={
  },
  play:{
   hold:'Sıkı tutunun.',
-  fall:['Hiçbir şey sizi <strong>boşuna çekmez.</strong>','Her büyük hayal <strong>buradan imkânsız görünür.</strong>','Sonra karanlık çöker.<br><strong>Siz durmayın.</strong>','Yeterince uzun düşerseniz,<br><strong>uçtuğunuzu sanırsınız.</strong>','Buradaki her hikâye<br><strong>boş bir sayfayla başladı.</strong>','Sizin hikâyeniz <strong>daha bitmedi.</strong>','Önünüzde ne mi var?<br><strong>Alt tarafı bir cam.</strong>','Peki. <strong>Birlikte ne yapıyoruz?</strong>'],
+  fall:['Gözünüzü kırpmayın.','Kırptınız.','Kıpırdamayın.','Şimdi çenenizi gevşetin.','Gevşettiniz, <strong>değil mi?</strong>','Halkayı izleyin.','Daha küçük.','Daha küçük.','Uyanın.','<strong>Rengi</strong> söyleyin.<br>Kelimeyi değil.','Kırmızı','Mavi','Sarı','Yeşil','Kelimeyi okudunuz.<br><strong>Herkes okur.</strong>','Peki yazı ne zaman<br><strong>turuncu oldu?</strong>','Daha derine.','Önünüzde ne mi var?<br><strong>Alt tarafı bir cam.</strong>','Elinizi cama koyun.','Gözünüzü ayıramadınız.<br><strong>Onlar da ayıramayacak.</strong>'],
   dont:'<strong>Beni dürtmeyin.</strong>',
   pokes:['Yazılım mühendisliği okuyorum, düştüğüm hâle bakın.','Sizi duymazdan gelmiyorum. Çekmiyor.','Sınır koydum. Üstüne tıkladınız.','Bir daha dürterseniz sizi aile WhatsApp grubuna eklerim.','Beş kez dürttünüz, bir mesaj bile atmadınız. <a href="#play">Bari oyunumu oynayın →</a>'],
   feed:'Kara deliği besleyin: ',six:'Altısını da yuttu. <a href="#play">Şimdi bir tane yapmayı deneyin →</a>',

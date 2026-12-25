@@ -46,14 +46,33 @@ function beat(s){
  return p+(q-p)*(s-a)/(b-a)
 }
 const aside=document.createElement('p');aside.id='aside';aside.setAttribute('aria-live','polite');stage.append(aside)
-// The same lines at the same moments.
-const lines=[[.318,.372],[.386,.448],[.474,.512],[.548,.592],[.632,.690],[.704,.754],[.846,.892],[.966,.997]].map((when,i)=>[...when,TXT.play.fall[i]])
+// The words play a game with whoever reads them, and each one lands where the picture turns hardest.
+// From, to, how it moves, its color, and the color it drifts to while it is being read.
+const lines=[
+ [4.75,5.82,'big','#fff7ee'],[5.94,7.5,'big hit','#ff6a2a'],[7.85,9.15,'','#fff7ee'],
+ [10.95,12.75,'','#a9d4ff'],[13.15,15,'','#a9d4ff','#fff7ee'],
+ [15.5,16.9,'big calm','#ffd08a'],[17.2,18.1,'big sink','#f0a552'],[18.35,19.25,'big sink less','#c9702c'],[20.2,21.35,'big hit','#fff'],
+ [21.9,24.35,'','#fff7ee'],[24.68,25.9,'big pop','#4aa3ff'],[25.95,26.95,'big pop','#ff3b30'],[27,27.9,'big pop','#43e08c'],[27.95,28.8,'big pop','#4aa3ff'],
+ [29.2,32,'','#fff7ee','#ff7a3c'],[32.2,34.45,'','#ff7a3c'],
+ [34.8,36.05,'big sink','#ff9a4d'],[36.35,38.1,'','#e6f2ff'],[38.55,40.55,'','#fff7ee'],[43.9,46.05,'','#fff7ee']
+].map((l,i)=>[...l.slice(0,4),l[4]||l[3],TXT.play.fall[i]])
 let said=-1
 function speak(p){
- const i=run?lines.findIndex(([a,b])=>p>=a&&p<b):-1
- aside.classList.toggle('on',i>=0);stage.classList.toggle('speaking',i>=0&&p<.92)
- if(i>=0&&i!==said){said=i;aside.innerHTML=lines[i][2]}
+ const i=run?lines.findIndex(([a,b])=>run>=a&&run<b):-1,l=lines[i]
+ if(l&&i!==said){
+  said=i;aside.className=l[2];aside.innerHTML=l[5];aside.style.transition='none';aside.style.color=l[3];void aside.offsetWidth
+  aside.style.transition='';aside.style.setProperty('--read',(l[1]-l[0]-.5).toFixed(2)+'s');aside.style.color=l[4]
+ }else if(!run)said=-1
+ aside.classList.toggle('on',!!l);stage.classList.toggle('speaking',!!l&&!l[2]&&p<.92)
  stage.classList.toggle('ending',p>.96)
+}
+// The screen blinks by itself, and behind the lid the world has changed.
+const lids=document.createElement('div');lids.id='lids';lids.setAttribute('aria-hidden','true');lids.append(document.createElement('i'),document.createElement('i'));stage.append(lids)
+const blinks=[[5.86,6.14],[24.56,24.98],[34.7,35.2]]
+function blink(){
+ let k=0;if(run&&run<BREAK&&!reduce)for(const [a,b] of blinks)k=Math.max(k,run<a?smooth(a-.13,a,run):1-smooth(b,b+.24,run))
+ lids.style.visibility=k>0?'visible':'hidden'
+ if(k>0){const y=((1-k)*101).toFixed(1);lids.children[0].style.transform='translateY(-'+y+'%)';lids.children[1].style.transform='translateY('+y+'%)'}
 }
 const dress=(el,css)=>{if(el.worn!==css)el.style.cssText=el.worn=css}
 const entrance={layout(p){
@@ -66,9 +85,9 @@ const entrance={layout(p){
  lead.style.transform='translateY('+(berth.at-1.02*low*lift)+'px)';lead.style.opacity=1-smooth(.02,.06,p)
  stage.classList.toggle('opening',p<.29)
  // "What if you could step inside?" And he does: the words fly past on both sides.
- const seen=p>.161&&p<.3;title.style.visibility=seen?'visible':'hidden'
+ const seen=p>.161&&p<.262;title.style.visibility=seen?'visible':'hidden'
  if(seen){
-  const zoom=reduce?0:smooth(.212,.292,p);title.style.opacity=1-smooth(.258,.288,p)
+  const zoom=reduce?0:smooth(.2,.262,p);title.style.opacity=1-smooth(.236,.26,p)
   title.style.transform='translate(-50%,-50%) scale('+Math.min(9,1/(1-.93*zoom)).toFixed(3)+')'
   words.forEach((el,i)=>{const a=smooth(.162+i*.009,.19+i*.009,p);el.style.opacity=a;el.style.transform=reduce?'none':'translateY('+((1-a)*.72).toFixed(3)+'em)'})
  }
@@ -100,7 +119,7 @@ function emerge(p,t){
 }
 // ---- What is on the screen now --------------------------------------------------------
 function draw(p,t){
- screenBox=entrance.layout(p);speak(p)
+ screenBox=entrance.layout(p);speak(p);blink()
  const [x,y,r]=gravity(p,t),live=run>0&&p<.925,edge=reduce||!live?1:1+.034*smooth(.32,.40,p)
  fall.style.transform=x||y||edge>1?'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+r.toFixed(3)+'deg) scale('+edge.toFixed(4)+')':'none'
  stage.style.background=p>.15&&p<.925?'#000':'none'

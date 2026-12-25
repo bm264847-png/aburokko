@@ -80,7 +80,7 @@ const TXT={
  play:{
   hold:'Hold on to something.',
   // The fall into the black hole
-  fall:['Some things pull you in <strong>for a reason.</strong>','Every big dream looks <strong>impossible from here.</strong>','Then it goes dark.<br><strong>Keep going anyway.</strong>','Fall far enough,<br><strong>and it starts to feel like flying.</strong>','Every story in here<br><strong>started as a blank page.</strong>','You’re still <strong>writing yours.</strong>','The only thing in your way?<br><strong>Glass.</strong>','So. <strong>What are we building?</strong>'],
+  fall:['Don’t blink.','You blinked.','Hold still.','Now relax your jaw.','You just did it. <strong>Didn’t you?</strong>','Follow the ring.','Smaller.','Smaller.','Wake up.','Say the <strong>color.</strong><br>Not the word.','Red','Blue','Yellow','Green','You read the word.<br><strong>Everyone does.</strong>','And when did the text<br><strong>turn orange?</strong>','Deeper.','The only thing in your way?<br><strong>Glass.</strong>','Put your hand on it.','You didn’t look away.<br><strong>Neither will they.</strong>'],
   // Poking the small figure
   dont:'<strong>Don’t poke me.</strong>',
   pokes:['I study software engineering so strangers can poke me.','I’m not ignoring you. I’m loading.','I set boundaries. You clicked through them.','Again and I’ll open a pop-up. With a newsletter.','Five pokes, zero emails. <a href="#play">At least play my game →</a>'],

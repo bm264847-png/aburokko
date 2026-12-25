@@ -34,7 +34,7 @@ let cut=''
 function choose(){
  const want=(innerWidth/innerHeight>.86?'wide':'tall')+(thin?'-small':'')
  if(want===cut)return
- cut=want;fall.poster='assets/fall/'+want.split('-')[0]+'.webp';fall.src='assets/fall/'+want+'.mp4'
+ cut=want;fall.poster='assets/fall/'+want.split('-')[0]+'.webp?v=2';fall.src='assets/fall/'+want+'.mp4?v=2'
 }
 choose()
 

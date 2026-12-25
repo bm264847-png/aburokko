@@ -25,3 +25,22 @@ section#journey{height:100vh;height:100lvh}
 .riding header .brand svg,.riding header .brand path{animation-play-state:paused!important}
 #dawn{position:absolute;inset:0;z-index:1;visibility:hidden;pointer-events:none}
 .stage:after{z-index:2}.stage #aside{z-index:3}
+
+/* The game: words that hit where the picture turns, and a lid that closes over the turn itself. */
+#lids{position:absolute;inset:0;z-index:2;overflow:hidden;visibility:hidden;pointer-events:none}
+#lids i{position:absolute;left:-15%;right:-15%;height:72%;background:#030205;will-change:transform}
+#lids i:first-child{top:0;border-radius:0 0 50% 50%/0 0 26% 26%}#lids i:last-child{bottom:0;border-radius:50% 50% 0 0/26% 26% 0 0}
+.stage>#aside{transition:opacity .3s,translate .5s cubic-bezier(.2,.8,.3,1),color var(--read,1s) linear}
+.stage>#aside strong{color:inherit}
+.stage>#aside.big{top:50%;bottom:auto;width:94%;max-width:none;translate:-50% -50%;font:600 min(15vw,17svh)/1 Inter,sans-serif;letter-spacing:-.055em;text-transform:uppercase;text-shadow:0 0 .06em #050408,0 .02em .3em #050408e6,0 0 .8em #050408b3;transition:opacity .16s,color var(--read,1s) linear}
+html[lang=ar] .stage>#aside.big{letter-spacing:0;font-family:inherit;line-height:1.35}
+.stage>#aside.pop,.stage>#aside.hit{transition:opacity .05s}
+@media(prefers-reduced-motion:no-preference){
+ #aside.hit.on{animation:hit_ .5s cubic-bezier(.12,.9,.25,1)}#aside.pop.on{animation:hit_ .28s cubic-bezier(.12,.9,.25,1)}
+ #aside.sink.on{animation:sink_ 1.3s cubic-bezier(.5,0,.9,.6) both}#aside.less.on{animation-name:less_}
+}
+@keyframes hit_{from{scale:1.35}to{scale:1}}
+@keyframes sink_{from{scale:1}to{scale:.55}}
+@keyframes less_{from{scale:.62}to{scale:.2}}
+.stage>#aside:not(.big){font-size:clamp(24px,2.3vw,40px)}
+html[lang=tr] .stage>#aside.big{font-size:min(12.4vw,15svh)}
